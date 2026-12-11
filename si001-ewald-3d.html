@@ -1,0 +1,2268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>单晶XRD几何演示</title>
+<style>
+:root{
+  --bg2:#02060c;
+  --text:#e9f4fb;--muted:#8ba3b4;--faint:#5d7688;
+  --line:rgba(150,200,230,.13);--line2:rgba(150,200,230,.25);
+  --gold:#ffd166;--cyan:#41dcff;--pink:#ff7ab6;--green:#5ee6a8;--violet:#9d8cff;--red:#ff8282;--orange:#ff6f2b;
+}
+*{box-sizing:border-box}
+html{background:var(--bg2)}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 10% 4%,rgba(30,150,200,.16),transparent 30%),
+    radial-gradient(circle at 92% 0%,rgba(255,180,90,.08),transparent 26%),
+    linear-gradient(160deg,#07121f,#040a13 60%,#02060c);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+}
+.app{display:grid;grid-template-columns:356px minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+.panel{
+  position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;
+  background:linear-gradient(165deg,rgba(14,30,48,.94),rgba(7,16,27,.92));
+  border:1px solid var(--line);border-radius:18px;padding:16px 16px 18px;
+  box-shadow:0 22px 60px rgba(0,0,0,.45);
+}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:rgba(150,200,230,.18);border-radius:9px}
+.eyebrow{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9dc0d4}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+h1{font-size:19px;margin:9px 0 7px;letter-spacing:-.01em;line-height:1.3}
+.sub{color:var(--muted);font-size:12.5px;line-height:1.68;margin:0}
+.group{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.glabel{font-size:11.5px;font-weight:700;color:#b8d4e4;margin-bottom:9px;letter-spacing:.02em}
+.glabel i{font-style:normal;color:var(--faint);font-weight:500}
+.row{display:flex;align-items:center;gap:10px;width:100%}
+.row input[type=range]{min-width:120px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:20px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:linear-gradient(90deg,rgba(65,220,255,.8),rgba(65,220,255,.14))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:50%;background:#eafcff;border:2px solid #2fc6ef;box-shadow:0 0 12px rgba(65,220,255,.65)}
+input[type=range]::-moz-range-track{height:4px;border-radius:99px;background:rgba(65,220,255,.3)}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#eafcff;border:2px solid #2fc6ef}
+.val{min-width:78px;text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:#fff;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:8px;padding:4px 7px}
+input.val{outline:none;-moz-appearance:textfield;appearance:textfield}
+input.val::-webkit-outer-spin-button,input.val::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input.val:focus{border-color:rgba(65,220,255,.55);background:rgba(65,220,255,.10)}
+.hint{margin-top:7px;font-size:11.5px;color:var(--faint);line-height:1.55}
+.hint.warn{color:var(--gold)}
+h3{margin:0 0 8px;font-size:12px;font-weight:700;color:#b8d4e4}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prow>input[type=checkbox]{justify-self:center;accent-color:#41dcff;width:15px;height:15px}
+input[type=number],select{
+  width:100%;background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:9px;
+  color:var(--text);padding:7px 9px;font:inherit;font-size:13px;outline:none;
+}
+input[type=number]:focus,select:focus{border-color:rgba(65,220,255,.5)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#7fa3b8 50%),linear-gradient(135deg,#7fa3b8 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
+option{background:#0b1725}
+.btn{
+  width:100%;margin-top:8px;padding:9px 12px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--line2);background:rgba(255,255,255,.045);color:var(--text);
+  font:inherit;font-size:12.5px;font-weight:650;transition:.18s;
+}
+.btn:hover{background:rgba(65,220,255,.12);border-color:rgba(65,220,255,.42)}
+.btn.primary{background:linear-gradient(135deg,rgba(65,220,255,.24),rgba(65,220,255,.08));border-color:rgba(65,220,255,.45)}
+.btn.on{background:linear-gradient(135deg,rgba(94,230,168,.3),rgba(94,230,168,.1));border-color:rgba(94,230,168,.55);color:#e6fff4}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted);cursor:pointer}
+/* ---- 卡片式分组 ---- */
+.card{margin-top:11px;padding:12px 12px 11px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.028),rgba(255,255,255,.012))}
+.ctitle{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;font-weight:800;letter-spacing:.02em;color:#cfe3ef}
+.num{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;flex:0 0 auto;border-radius:6px;background:rgba(65,220,255,.16);border:1px solid rgba(65,220,255,.34);color:#9fe9ff;font-size:10.5px;font-weight:800}
+.prow{display:grid;grid-template-columns:62px minmax(0,1fr) 74px 24px;align-items:center;gap:9px;padding:3px 0}
+.prow .plabel{font-size:12.5px;font-weight:700;color:#dff0f8;line-height:1.15}
+.prow .plabel i{display:block;font-style:normal;font-size:9.5px;font-weight:500;color:var(--faint);margin-top:1px}
+.mini{margin-top:5px;font-size:11px;color:var(--faint);line-height:1.5}
+.card .val{min-width:0;width:100%;text-align:right;padding:3px 6px;font-size:12px}
+.card input[type=range]{height:18px}
+.card select,.card input[type=number]{padding:6px 9px;font-size:12.5px}
+.more{margin-top:9px;border-top:1px dashed var(--line);padding-top:7px}
+.more summary{cursor:pointer;font-size:11.5px;color:var(--muted);font-weight:700;list-style:none;outline:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:'▸ ';color:var(--faint)}
+.more[open] summary::before{content:'▾ '}
+.card .chk{margin-top:7px}
+.card .chk:first-of-type{margin-top:0}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.seg button{padding:8px 3px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer;line-height:1.3;transition:.18s}
+.seg button em{display:block;font-style:normal;font-size:10.5px;font-weight:600;opacity:.72;margin-top:3px;letter-spacing:.01em}
+.seg button:hover{background:rgba(65,220,255,.10);border-color:rgba(65,220,255,.35)}
+.seg button.active{background:linear-gradient(135deg,rgba(65,220,255,.26),rgba(65,220,255,.07));border-color:rgba(65,220,255,.55);color:#eafcff;box-shadow:0 0 14px rgba(65,220,255,.18)}
+.seg button.active em{opacity:.95;color:#a8e9ff}
+.seg button:disabled,input[type=range]:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35)}
+.cmp{margin-top:9px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.045);border:1px solid var(--line);font-family:ui-monospace,Consolas,monospace;font-size:12.5px;text-align:center;color:var(--muted)}
+.cmp b{color:#fff;font-weight:700}
+.cmp i{font-style:normal;color:var(--gold);font-weight:800;padding:0 3px}
+.chk input{accent-color:#2fc6ef;width:14px;height:14px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed rgba(150,200,230,.1);font-size:12.5px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:#fff}
+.status{margin:12px 0 8px;padding:10px 12px;border-radius:11px;font-size:12.5px;line-height:1.55;border:1px solid}
+.status.ok{background:rgba(94,230,168,.12);border-color:rgba(94,230,168,.45);color:#c8ffe6}
+.status.near{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.4);color:#ffe9b8}
+.status.no{background:rgba(255,130,130,.09);border-color:rgba(255,130,130,.32);color:#ffd2d2}
+.status.bad{background:rgba(157,140,255,.1);border-color:rgba(157,140,255,.4);color:#ded8ff}
+.status b{font-family:ui-monospace,Consolas,monospace}
+.fracBox{margin:10px 0 6px;padding:10px 12px;border-radius:11px;border:1px solid rgba(157,140,255,.34);background:rgba(157,140,255,.09)}
+.ftitle{font-size:10px;font-weight:800;letter-spacing:.1em;color:#b6a9ff;margin-bottom:6px}
+.fval{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700;color:#fff;letter-spacing:.01em}
+.fsub{margin-top:6px;font-size:11.5px;color:var(--muted);line-height:1.55}
+.fsub b{font-family:ui-monospace,Consolas,monospace;color:#fff}
+.fsub .hit{color:var(--green);font-weight:800}
+.fsub .ext{color:#ff9d9d;font-weight:800}
+/* 三个演示图共用一屏：左侧实空间大图（跨两行），右侧上下为 Ewald 球与 hkl 二维图谱 */
+.views{
+  display:grid;
+  grid-template-columns:minmax(0,var(--col-main,1.55fr)) minmax(0,1fr);
+  grid-template-rows:minmax(0,var(--row-ew,1fr)) minmax(0,var(--row-map,1fr));
+  gap:14px;
+  height:calc(100vh - 28px);
+  min-height:520px;
+  min-width:0;
+}
+.view.main{grid-column:1;grid-row:1 / span 2}
+.view.ew  {grid-column:2;grid-row:1}
+.view.map {grid-column:2;grid-row:2}
+.view{
+  position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(18,42,66,.9),rgba(4,10,18,.97));
+  box-shadow:0 22px 60px rgba(0,0,0,.45);
+  height:auto;min-height:0;min-width:0;
+}
+.view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.view canvas:active{cursor:grabbing}
+.tag{position:absolute;left:12px;top:11px;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:rgba(6,15,25,.72);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:#c8e2f0;backdrop-filter:blur(6px)}
+.tag em{font-style:normal;color:var(--faint);font-weight:500}
+.tag i{width:6px;height:6px;border-radius:50%;display:block}
+.legend{position:absolute;left:12px;bottom:11px;display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:12px;background:rgba(6,15,25,.7);border:1px solid var(--line);font-size:11px;color:var(--muted);backdrop-filter:blur(6px);pointer-events:none}
+.legend div{display:flex;align-items:center;gap:7px}
+.legend i{width:14px;height:3px;border-radius:2px;display:block;flex:0 0 auto}
+.legend i.d{width:9px;height:9px;border-radius:50%}
+.tips{position:absolute;right:12px;bottom:11px;font-size:11px;color:var(--faint);background:rgba(6,15,25,.6);padding:5px 9px;border-radius:9px;border:1px solid var(--line);pointer-events:none}
+@media (max-width:1180px){
+  .app{grid-template-columns:1fr}
+  .panel{position:static;max-height:none}
+  .views{grid-template-columns:1fr;grid-template-rows:none;height:auto;min-height:0}
+  .view{height:min(56vh,520px)}
+  .view.main,.view.ew,.view.map{grid-column:auto;grid-row:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="panel">
+  <div class="eyebrow"><span class="dot"></span><span id="matEyebrow">Si (001) 单晶 · 衍射几何</span></div>
+  <h1>单晶XRD几何演示</h1>
+  <p class="sub">可切换内置材料，或自定义立方/四方晶格、金刚石结构、c 轴畸变金刚石结构、晶格参数与表面晶面；衍射角 θ、入射角 ω、样品倾角 ψ、方位角 φ 决定被选中的 (hkl) 是否满足衍射条件。</p>
+
+  <section class="card">
+    <div class="ctitle"><span class="num">1</span>材料与晶格</div>
+    <div class="mini" style="margin-top:0">工作模式</div>
+    <div class="grid2" style="margin-bottom:8px">
+      <button class="btn on" id="btnSingleMode" type="button" style="margin-top:0">单材料模式</button>
+      <button class="btn" id="btnCompareMode" type="button" style="margin-top:0">对比模式</button>
+    </div>
+    <div class="mini" style="margin-top:0">材料 A</div>
+    <div class="mini" style="margin-top:0" id="hMatA">材料 A</div>
+    <div class="mini" style="margin-top:0">内置材料</div>
+    <select id="selMaterial"></select>
+    <div class="mini" id="hMat">金刚石结构 · 立方 · a = 5.431 Å · 表面 (001)</div>
+
+    <div class="mini" style="margin-top:10px">表面晶面 (hkl)</div>
+    <div class="grid3">
+      <input id="mSurfH" type="number" step="1" value="0" aria-label="表面 h" disabled>
+      <input id="mSurfK" type="number" step="1" value="0" aria-label="表面 k" disabled>
+      <input id="mSurfL" type="number" step="1" value="1" aria-label="表面 l" disabled>
+    </div>
+    <div class="mini" id="hSurfaceLock" style="color:#ffd166;font-weight:700">表面晶面切换暂不可用，当前锁定为 (001)。</div>
+
+    <div id="customMat" style="display:none;margin-top:10px">
+      <div class="mini" style="margin-top:0">材料 A 晶格结构</div>
+      <select id="selStructure"></select>
+      <div class="grid2" style="margin-top:8px">
+        <div><div class="mini" style="margin:0 0 4px">a (Å)</div><input id="oLatA" type="number" step="0.0001" min="0.5" max="30" value="5.431" style="width:100%"></div>
+        <div><div class="mini" style="margin:0 0 4px">c (Å)</div><input id="oLatC" type="number" step="0.0001" min="0.5" max="30" value="5.431" style="width:100%"></div>
+      </div>
+    </div>
+
+    <div id="compareMat" style="display:none;margin-top:10px">
+      <div class="mini" style="margin-top:0">材料 B</div>
+      <select id="selMaterialB"></select>
+      <div class="mini" id="hMatB">砷化镓 GaAs · 闪锌矿 · a = 5.653 Å</div>
+      <div id="customMatB" style="display:none;margin-top:8px">
+        <div class="mini" style="margin-top:0">材料 B 晶格结构</div>
+        <select id="selStructureB"></select>
+        <div class="grid2" style="margin-top:8px">
+          <div><div class="mini" style="margin:0 0 4px">a (Å)</div><input id="oLatAB" type="number" step="0.0001" min="0.5" max="30" value="5.653" style="width:100%"></div>
+          <div><div class="mini" style="margin:0 0 4px">c (Å)</div><input id="oLatCB" type="number" step="0.0001" min="0.5" max="30" value="5.653" style="width:100%"></div>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="cShowOtherPlanes" checked> 显示非目标材料真实晶面</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ctitle"><span class="num">2</span>扫描方式</div>
+    <label class="chk"><input type="checkbox" id="cOmLink" checked> 标准 θ–2θ 扫描（ω ≡ θ）</label>
+    <label class="chk"><input type="checkbox" id="cOmAsym"> 非对称 ω–2θ 扫描（ω ≠ θ，两者同步变化）</label>
+    <div class="mini" id="hOm">ω = θ + ψ</div>
+  </section>
+
+  <section class="card">
+    <div class="ctitle"><span class="num">3</span>角度参数</div>
+    <div class="prow"><span class="plabel">θ<i>衍射角</i></span><input id="sTheta" type="range" min="2" max="90" step="0.01" value="34.56"><input type="number" class="val" id="oTheta" step="0.01" min="2" max="90" value="34.56"><input id="fixTheta" type="checkbox" title="勾选=固定；不勾选=放开"></div>
+    <div class="prow"><span class="plabel">ω<i>入射角</i></span><input id="sOm" type="range" min="0.05" max="89.95" step="0.05" value="34.56"><input type="number" class="val" id="oOm" step="0.05" min="0.05" max="89.95" value="34.56"><input id="fixOmega" type="checkbox" title="勾选=固定；不勾选=放开"></div>
+    <div class="prow"><span class="plabel" id="lAe">αₑ<i>出射角</i></span><input id="sAe" type="range" min="0.05" max="89.95" step="0.05" value="34.56"><input type="number" class="val" id="oAe" step="0.05" min="0.05" max="89.95" value="34.56"><input id="fixAe" type="checkbox" title="勾选=固定；不勾选=放开"></div>
+    <div class="prow"><span class="plabel" id="lPsi">ψ<i>样品表面倾角</i></span><input id="sPsi" type="range" min="-40" max="40" step="0.05" value="0"><input type="number" class="val" id="oPsi" step="0.05" value="0"><input id="fixPsi" type="checkbox" title="勾选=固定；不勾选=放开"></div>
+    <div class="prow"><span class="plabel">φ<i>方位角</i></span><input id="sPhi" type="range" min="0" max="360" step="0.1" value="0"><input type="number" class="val" id="oPhi" step="0.1" min="0" max="360" value="0"></div>
+    <div class="mini" id="hTheta">2θ = 69.12°</div>
+    <div class="mini" id="hAe">出射角 αₑ = θ − ψ</div>
+    <div class="mini" id="hPsi">掠入射角 α = θ + ψ</div>
+    <div class="mini" id="hFix">勾选=固定；不勾选=放开。只允许全部放开，或只固定一个共面角。</div>
+  </section>
+
+  <section class="card">
+    <div class="ctitle"><span class="num">4</span>衍射晶面 (hkl)</div>
+    <div class="mini" id="hklALabel">衍射晶面 (hkl)</div>
+    <select id="preset" style="margin-bottom:8px"></select>
+    <div class="grid3">
+      <input id="iH" type="number" step="1" value="0" aria-label="h">
+      <input id="iK" type="number" step="1" value="0" aria-label="k">
+      <input id="iL" type="number" step="1" value="4" aria-label="l">
+    </div>
+    <div id="compareHkl" style="display:none;margin-top:8px">
+      <div class="mini" style="margin-top:0">材料 B 衍射晶面 (hkl)</div>
+      <div class="grid3">
+        <input id="iBH" type="number" step="1" value="0" aria-label="材料 B h">
+        <input id="iBK" type="number" step="1" value="0" aria-label="材料 B k">
+        <input id="iBL" type="number" step="1" value="4" aria-label="材料 B l">
+      </div>
+      <div class="mini" style="margin-top:8px">自动对准目标</div>
+      <select id="selAlignTarget">
+        <option value="A" selected>材料 A</option>
+        <option value="B">材料 B</option>
+      </select>
+    </div>
+    <button class="btn primary" id="btnAlign" style="margin-top:8px">⤢ 自动对准到该衍射</button>
+    <div class="mini" id="hExt"> </div>
+  </section>
+
+  <section class="card">
+    <div class="ctitle"><span class="num">5</span>操作</div>
+    <div class="grid2" style="gap:8px">
+      <button class="btn" id="btnRock" style="margin-top:0">▶ 摇摆扫描</button>
+      <button class="btn" id="btnRev" style="margin-top:0">⇄ 相反光路</button>
+      <button class="btn" id="btnReset" style="margin-top:0">↺ 重置视角</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="ctitle"><span class="num">6</span>视图与显示</div>
+    <div class="mini" style="margin-top:0">实空间参考坐标系</div>
+    <select id="selFrame">
+      <option value="beam">固定入射光（实验室系）</option>
+      <option id="optSurfaceFrame" value="surface" selected>固定样品表面</option>
+      <option value="plane">固定衍射晶面 (hkl)</option>
+    </select>
+    <div class="mini" id="hFrame">样品表面固定为水平；入射光与探测器一起转动。</div>
+
+    <div class="mini" style="margin-top:10px">倒易空间（Ewald 球）视图参考</div>
+    <select id="selEw">
+      <option value="sphere">固定 Ewald 球（点阵与坐标轴绕球转）</option>
+      <option value="axes" selected>固定倒易坐标轴（球绕点阵移动）</option>
+    </select>
+    <div class="mini" id="hEw">Ewald 球绕固定的倒易点阵移动；h/k/l 坐标轴保持同一朝向。</div>
+    <label class="chk"><input type="checkbox" id="cEwaldSphere" checked> 显示 3D 倒易空间中的 Ewald 球</label>
+
+    <div class="mini" style="margin-top:10px">X 射线波长 λ</div>
+    <select id="selLambda">
+      <option value="1.5406">Cu Kα₁ · 1.5406 Å</option>
+      <option value="1.54439">Cu Kα · 1.5444 Å</option>
+      <option value="1.78892">Co Kα₁ · 1.7889 Å</option>
+      <option value="0.70930">Mo Kα₁ · 0.7093 Å</option>
+      <option value="2.28970">Cr Kα₁ · 2.2897 Å</option>
+    </select>
+    <div class="mini" id="hLambda">Ewald 球半径 R = 1/λ</div>
+
+    <div class="mini" style="margin-top:10px">二维图谱切面厚度 Δw</div>
+    <div class="row"><input id="sTol" type="range" min="0.004" max="0.25" step="0.002" value="0.06"><output class="val" id="oTol">0.060</output></div>
+
+    <label class="chk"><input type="checkbox" id="cPlanes" checked> 显示真实衍射晶面 (hkl)</label>
+    <div class="mini" style="margin-top:10px">示意图尺寸（相对大小）</div>
+    <div class="mini" style="margin:0 0 4px">实空间图宽度</div>
+    <div class="row"><input id="sSizeReal" type="range" min="0.6" max="2" step="0.05" value="1"><input type="number" class="val" id="oSizeReal" min="0.6" max="2" step="0.05" value="1"></div>
+    <div class="mini" style="margin:8px 0 4px">Ewald 图高度</div>
+    <div class="row"><input id="sSizeEw" type="range" min="0.6" max="2" step="0.05" value="1"><input type="number" class="val" id="oSizeEw" min="0.6" max="2" step="0.05" value="1"></div>
+    <div class="mini" style="margin:8px 0 4px">hkl 图谱高度</div>
+    <div class="row"><input id="sSizeMap" type="range" min="0.6" max="2" step="0.05" value="1"><input type="number" class="val" id="oSizeMap" min="0.6" max="2" step="0.05" value="1"></div>
+    <button class="btn" id="btnSizeReset" style="margin-top:8px">↺ 恢复默认示意图尺寸</button>
+    <label class="chk"><input type="checkbox" id="cVirt" checked> 显示虚拟晶面（分数指数）</label>
+    <label class="chk"><input type="checkbox" id="cForb"> 显示系统消光的倒易点</label>
+  </section>
+
+
+  <section class="card">
+    <div class="ctitle"><span class="num">7</span>衍射条件检查</div>
+    <div id="readout"></div>
+  </section>
+</aside>
+
+<div class="views" id="views">
+  <div class="view main" id="viewRealBox">
+    <canvas id="cvReal" role="img" aria-label="实空间衍射光路：入射 X 射线、样品表面、法线、衍射束与角度关系"></canvas>
+    <div class="tag"><i style="background:var(--gold)"></i>实空间 · 衍射光路 <em id="frameTag">固定入射光</em></div>
+    <div class="legend">
+      <div><i style="background:var(--gold)"></i>入射 X 射线 k₀</div>
+      <div><i style="background:var(--gold)"></i>ω 入射角（入射光与样品表面的夹角）</div>
+      <div><i style="background:var(--cyan)"></i>衍射束 k′（2θ 方向）</div>
+      <div><i style="background:var(--pink)"></i><span id="legSurfN">表面法线 [001]</span></div>
+      <div><i style="background:var(--violet)"></i><span id="legSurfPlane">样品表面 (001) 与晶向</span></div>
+      <div><i style="background:var(--orange)"></i>(hkl) 衍射晶面 · 间距 d</div>
+      <div><i style="background:var(--green)"></i>虚拟晶面（分数指数）· 恒满足布拉格条件</div>
+      <div><i style="background:var(--green)"></i>虚拟晶面法线 n̂（= 衍射矢量方向）</div>
+      <div><i class="d" style="background:rgba(150,200,230,.55)"></i>入射/衍射平面（散射平面）</div>
+    </div>
+    <div class="tips">拖动旋转 · 滚轮缩放 · 双击复位</div>
+  </div>
+  <div class="view ew" id="viewEwBox">
+    <canvas id="cvEw" role="img" aria-label="倒易空间 Ewald 球：倒易点阵、球面、入射与衍射波矢"></canvas>
+    <div class="tag"><i style="background:var(--violet)"></i>倒易空间 · Ewald 球 <em>hkl space</em></div>
+    <div class="legend">
+      <div><i style="background:var(--violet)"></i>Ewald 球 半径 1/λ（球心 C）</div>
+      <div><i style="background:var(--gold)"></i>k₀：C → 000</div>
+      <div><i style="background:var(--cyan)"></i>k′：C → G(hkl)</div>
+      <div><i class="d" style="background:var(--green)"></i>正好落在球面上的倒易点</div>
+      <div><i class="d" style="background:#ffe98a"></i>当前选中的倒易点</div>
+      <div><i class="d" style="background:rgba(120,240,255,.9);border:1px solid #fff0"></i>二维图谱切面内的点</div>
+      <div><i style="background:#ffd0e6"></i>ψ 样品表面倾角</div>
+      <div><i style="background:#b795ff"></i>φ 方位角</div>
+    </div>
+    <div class="tips">拖动旋转 · 滚轮缩放 · 双击复位</div>
+  </div>
+
+  <div class="view map" id="viewMapBox">
+    <canvas id="cvMap" role="img" aria-label="hkl 空间二维图谱：含当前表面法线与 φ 方向的切面上的倒易点阵"></canvas>
+    <div class="tag"><i style="background:var(--green)"></i>hkl 二维图谱 · φ 切面 <em>2D reciprocal map</em></div>
+    <div class="legend">
+      <div><i class="d" style="background:var(--green)"></i>满足衍射条件</div>
+      <div><i class="d" style="background:#ffe98a"></i>选中的 (hkl)</div>
+      <div><i class="d" style="background:rgba(146,172,194,.9)"></i>切面内倒易点</div>
+      <div><i class="d" style="background:#ffffff"></i>当前条件对应的分数点</div>
+      <div><i style="background:rgba(65,220,255,.8)"></i>2sinθ/λ（当前 θ）</div>
+      <div><i style="background:rgba(157,140,255,.7)"></i>2/λ（极限球）</div>
+    </div>
+    <div class="tips">滚轮缩放 · 拖动平移 · 双击复位</div>
+  </div>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   一、基础向量 / 矩阵工具
+   ===================================================================== */
+const D2R = Math.PI/180, R2D = 180/Math.PI;
+const STRUCTURES={
+  sc:{name:'简单立方',group:'立方',rule:'所有 hkl 均允许（点阵无额外消光）',cubic:true},
+  bcc:{name:'体心立方 (BCC)',group:'立方',rule:'h+k+l 为偶数',cubic:true},
+  fcc:{name:'面心立方 (FCC)',group:'立方',rule:'hkl 全奇或全偶',cubic:true},
+  rocksalt:{name:'岩盐结构',group:'立方',rule:'hkl 全奇或全偶（面心点阵）',cubic:true},
+  diamond:{name:'金刚石结构',group:'立方',rule:'全奇，或全偶且 h+k+l≡0 (mod 4)',cubic:true},
+  zincblende:{name:'闪锌矿结构',group:'立方',rule:'hkl 全奇或全偶（面心点阵；不同原子时无额外消光）',cubic:true},
+  tetragonal:{name:'四方简单',group:'四方',rule:'所有 hkl 均允许（点阵无额外消光）',cubic:false},
+  tetragonal_bcc:{name:'四方体心',group:'四方',rule:'h+k+l 为偶数',cubic:false},
+  tetragonal_diamond:{name:'c轴畸变金刚石',group:'四方',rule:'全奇，或全偶且 h+k+l≡0 (mod 4)',cubic:false}
+};
+const MATERIALS=[
+  {id:'Si',name:'硅 Si',structure:'diamond',a:5.431,c:5.431,surface:[0,0,1],defaultHkl:[0,0,4]},
+  {id:'Ge',name:'锗 Ge',structure:'diamond',a:5.658,c:5.658,surface:[0,0,1],defaultHkl:[0,0,4]},
+  {id:'C',name:'金刚石 C',structure:'diamond',a:3.567,c:3.567,surface:[0,0,1],defaultHkl:[0,0,4]},
+  {id:'GaAs',name:'砷化镓 GaAs',structure:'zincblende',a:5.653,c:5.653,surface:[0,0,1],defaultHkl:[0,0,4]},
+  {id:'Al',name:'铝 Al',structure:'fcc',a:4.0495,c:4.0495,surface:[0,0,1],defaultHkl:[0,0,4]},
+  {id:'Cu',name:'铜 Cu',structure:'fcc',a:3.615,c:3.615,surface:[0,0,1],defaultHkl:[0,0,4]},
+  {id:'Ni',name:'镍 Ni',structure:'fcc',a:3.524,c:3.524,surface:[0,0,1],defaultHkl:[0,0,4]},
+  {id:'Fe',name:'铁 Fe',structure:'bcc',a:2.8665,c:2.8665,surface:[0,0,1],defaultHkl:[0,0,2]},
+  {id:'W',name:'钨 W',structure:'bcc',a:3.165,c:3.165,surface:[0,0,1],defaultHkl:[0,0,2]},
+  {id:'Mo',name:'钼 Mo',structure:'bcc',a:3.147,c:3.147,surface:[0,0,1],defaultHkl:[0,0,2]},
+  {id:'MgO',name:'氧化镁 MgO',structure:'rocksalt',a:4.211,c:4.211,surface:[0,0,1],defaultHkl:[0,0,2]},
+  {id:'NaCl',name:'氯化钠 NaCl',structure:'rocksalt',a:5.640,c:5.640,surface:[0,0,1],defaultHkl:[0,0,2]},
+  {id:'custom',name:'自定义材料',structure:'diamond',a:5.431,c:5.431,surface:[0,0,1],defaultHkl:[0,0,4]}
+];
+function builtinMaterial(id){ return MATERIALS.find(m=>m.id===id)||MATERIALS[0]; }
+function material(){
+  if(state.materialId==='custom'){
+    const c=state.custom;
+    return {id:'custom',name:'自定义材料',structure:c.structure,a:c.a,c:c.c,surface:state.surface.slice(),defaultHkl:[0,0,4]};
+  }
+  return Object.assign({},builtinMaterial(state.materialId),{surface:state.surface.slice()});
+}
+function materialB(){
+  const b=state.compareB;
+  if(b.materialId==='custom'){
+    const c=b.custom;
+    return {id:'customB',name:'自定义材料 B',structure:c.structure,a:c.a,c:c.c,surface:state.surface.slice(),defaultHkl:[0,0,4]};
+  }
+  return Object.assign({},builtinMaterial(b.materialId),{surface:state.surface.slice()});
+}
+function slotMaterial(slot){ return slot==='B'?materialB():material(); }
+function slotHkl(slot){ return slot==='B'?[state.compareB.h,state.compareB.k,state.compareB.l]:[state.h,state.k,state.l]; }
+function materialKey(mm){
+  const m=mm||material();
+  return m.id+'|'+m.structure+'|'+m.a.toFixed(6)+'|'+m.c.toFixed(6)+'|'+m.surface.join(',');
+}
+function captureMaterialState(){
+  return {materialId:state.materialId,custom:JSON.parse(JSON.stringify(state.custom)),surface:state.surface.slice(),h:state.h,k:state.k,l:state.l};
+}
+function applySlotState(slot){
+  const m=slotMaterial(slot), hkl=slotHkl(slot);
+  if(slot==='B'){
+    if(state.compareB.materialId==='custom'){ state.materialId='custom'; state.custom=JSON.parse(JSON.stringify(state.compareB.custom)); }
+    else { state.materialId=state.compareB.materialId; }
+  }
+  state.surface=m.surface.slice(); state.h=hkl[0]; state.k=hkl[1]; state.l=hkl[2]; cache.key='';
+}
+function restoreMaterialState(s){
+  state.materialId=s.materialId; state.custom=s.custom; state.surface=s.surface; state.h=s.h; state.k=s.k; state.l=s.l; cache.key='';
+}
+function computeSlot(slot){
+  const save=captureMaterialState(); applySlotState(slot);
+  const M=solve(), pts=recipPoints(); M.slotName=slot; restoreMaterialState(save);
+  return {M:M,pts:pts,mat:slotMaterial(slot),hkl:slotHkl(slot)};
+}
+function autoAlignSlot(slot){
+  const save=captureMaterialState(); applySlotState(slot);
+  const ok=autoAlign(); restoreMaterialState(save); return ok;
+}
+function recipVec(h,k,l,mat){ const m=mat||material(); return [h/m.a,k/m.a,l/m.c]; }
+function directVec(u,v,w,mat){ const m=mat||material(); return [u*m.a,v*m.a,w*m.c]; }
+function reciprocalMag(h,k,l,mat){ return vlen(recipVec(h,k,l,mat)); }
+function surfaceDef(mat){
+  const m=mat||material();
+  const nc=nrm(recipVec(m.surface[0],m.surface[1],m.surface[2],m));
+  let rc=directVec(1,1,0,m);
+  rc=sub(rc,scl(nc,dot(rc,nc)));
+  if(vlen(rc)<1e-7){ rc=directVec(1,0,0,m); rc=sub(rc,scl(nc,dot(rc,nc))); }
+  if(vlen(rc)<1e-7){ rc=directVec(0,1,0,m); rc=sub(rc,scl(nc,dot(rc,nc))); }
+  return {n:nc,ref:nrm(rc)};
+}
+function sliceFrame(phiDeg,mat){
+  const m=mat||material(), sd=surfaceDef(m);
+  const ph=(phiDeg==null?state.phi:phiDeg)*D2R;
+  const d=nrm(mv(rot(sd.n,-ph),sd.ref));
+  return {u:d,v:sd.n,n:nrm(crs(sd.n,d))};
+}
+function indicesFromLab(Q,Rc,mat){
+  const m=mat||material(), q=mv(tr(Rc),Q);
+  return [q[0]*m.a,q[1]*m.a,q[2]*m.c];
+}
+/* 把晶体坐标架摆成固定朝向的目标基： [100]→x̂  [010]→−ẑ  [001]→ŷ（[001] 朝上） */
+const T3 = [[1,0,0],[0,0,1],[0,-1,0]];
+const sub = (a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const add = (a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const scl = (a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot = (a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const crs = (a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const vlen = a=>Math.hypot(a[0],a[1],a[2]);
+const nrm = a=>{const L=vlen(a)||1; return scl(a,1/L);};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const wrapPi=a=>{a=(a+Math.PI)%(2*Math.PI); if(a<0)a+=2*Math.PI; return a-Math.PI;};
+
+function mm(A,B){                                  // 3x3 矩阵相乘
+  const R=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    let s=0; for(let k=0;k<3;k++) s+=A[i][k]*B[k][j];
+    R[i][j]=s;
+  }
+  return R;
+}
+function tr(A){ return [[A[0][0],A[1][0],A[2][0]],[A[0][1],A[1][1],A[2][1]],[A[0][2],A[1][2],A[2][2]]]; }
+function mv(A,v){                                  // 矩阵乘向量
+  return [A[0][0]*v[0]+A[0][1]*v[1]+A[0][2]*v[2],
+          A[1][0]*v[0]+A[1][1]*v[1]+A[1][2]*v[2],
+          A[2][0]*v[0]+A[2][1]*v[1]+A[2][2]*v[2]];
+}
+function rot(u,a){                                 // Rodrigues 绕轴旋转
+  const n=nrm(u), x=n[0],y=n[1],z=n[2];
+  const c=Math.cos(a), s=Math.sin(a), C=1-c;
+  return [[c+x*x*C, x*y*C-z*s, x*z*C+y*s],
+          [y*x*C+z*s, c+y*y*C, y*z*C-x*s],
+          [z*x*C-y*s, z*y*C+x*s, c+z*z*C]];
+}
+
+/* =====================================================================
+   二、物理模型
+   ---------------------------------------------------------------------
+   世界坐标（实验室系）：x = 入射光束传播方向，y = 竖直向上，z = 垂直散射平面
+   · 入射波矢      k₀ = (1/λ) · x̂
+   · 衍射波矢      k′ 与 k₀ 夹角 2θ，位于 x-y 平面（散射平面）
+   · 散射平面内     k̂′ = (cos2θ, sin2θ, 0)
+   · 衍射矢量      Q = k′ − k₀，方向 (−sinθ, cosθ, 0)，模 2sinθ/λ
+   · Ewald 球      球心 C = −k₀，半径 1/λ；G(hkl) 落在球面上即满足衍射条件
+
+   样品取向 R(θ, ψ, φ) = R_z(ψ) · R_n0(φ) · R_base(θ)
+   · R_base(θ)：把晶体坐标架映射到"对称位置"
+        [001] → n₀ = (−sinθ, cosθ, 0)        （表面法线正好平分入/衍射束）
+        [110] → ( cosθ, sinθ, 0)             （位于散射平面内）
+     θ 变化时样品随 θ-2θ 联动转动，所以 R_base 也随 θ 改变。
+   · R_n0(φ)：绕样品表面法线转 φ —— 即参数 3（[110] 与散射平面的夹角）
+   · R_z(ψ) ：绕衍射仪轴（z 轴）转 ψ —— 即参数 2（样品表面倾角）
+   ===================================================================== */
+function baseMat(th){
+  const sd=surfaceDef();
+  const n0=[-Math.sin(th),Math.cos(th),0], d0=[Math.cos(th),Math.sin(th),0];
+  const nc=sd.n, dc=sd.ref;
+  const tc=nrm(crs(nc,dc)), t0=nrm(crs(n0,d0));
+  const U=[[nc[0],dc[0],tc[0]],[nc[1],dc[1],tc[1]],[nc[2],dc[2],tc[2]]];
+  const V=[[n0[0],d0[0],t0[0]],[n0[1],d0[1],t0[1]],[n0[2],d0[2],t0[2]]];
+  return mm(V,tr(U));
+}
+function orientation(th,psi,phi){
+  const n0=[-Math.sin(th), Math.cos(th), 0];
+  return mm(rot([0,0,1],psi), mm(rot(n0,phi), baseMat(th)));
+}
+
+/* 金刚石结构的系统消光规则：
+   全奇 hkl           → |F| = 4f （允许）
+   全偶且 h+k+l≡0 (4) → |F| = 8f （允许，最强）
+   其余               → |F| = 0  （消光）                                   */
+function fAllowed(h,k,l,mat){
+  const m=mat||material(), st=m.structure;
+  if(h===0&&k===0&&l===0) return 0;
+  const o=[h,k,l].every(v=>Math.abs(v)%2===1);
+  const e=[h,k,l].every(v=>v%2===0);
+  if(st==='diamond'||st==='tetragonal_diamond')
+    return o?1:(e&&((h+k+l)%4===0)?2:0);
+  if(st==='bcc'||st==='tetragonal_bcc') return ((h+k+l)%2===0)?1:0;
+  if(st==='fcc'||st==='rocksalt'||st==='zincblende') return (o||e)?1:0;
+  return 1;
+}
+function structureRuleText(mat){
+  const m=mat||material(), s=STRUCTURES[m.structure]||STRUCTURES.sc;
+  return s.name+'：'+s.rule+'.';
+}
+/* 当前状态 */
+const state = {
+  appMode:'single', compareTarget:'A', showOtherPlanes:true,
+  materialId:'Si', surface:[0,0,1], surfaceLocked:true, custom:{structure:'diamond',a:5.431,c:5.431,surface:[0,0,1]},
+  compareB:{materialId:'GaAs',custom:{structure:'zincblende',a:5.653,c:5.653,surface:[0,0,1]},h:0,k:0,l:4},
+  lambda:1.5406, th:34.56, psi:0, phi:0,
+  h:0, k:0, l:4,
+  showForbidden:false,
+  showPlanes:true,
+  showEwaldSphere:true,
+  showVirtual:true,  // 实空间里是否画出“可衍射的虚拟晶面”（分数指数）
+  frame:'surface',   // 默认：固定样品表面（当前材料表面晶面）
+  asymMode:'sym',    // 'sym' 对称 | 'gi' 掠入射(αᵢ<αₑ) | 'ge' 掠出射(αᵢ>αₑ)
+  omegaLinked:false, // 默认全部放开；扫描模式可另行启用
+  omegaAsymLinked:false, // 非对称 ω–2θ：ω ≠ θ，但两者同步变化同样的量（Δ=ω−θ 保持）
+  fixedAngle:null,       // null=全部放开；否则只固定 th/om/psi/ae 中的一个
+  ewFrame:'axes',    // 默认：固定倒易坐标轴（球绕点阵移动）
+  graze:1.0,         // 掠射角（度）：gi → αᵢ，ge → αₑ
+  rocking:false,
+  revPath:false,     // fang xiang guang lu (time reversal)
+  tol:0.06,
+  viewScale:{real:1,ew:1,map:1}
+};
+
+/* =====================================================================
+   非对称扫描：掠入射 / 掠出射
+   ---------------------------------------------------------------------
+   入射角 αᵢ 与出射角 αₑ 是两束光各自与样品表面的夹角，恒有
+        αᵢ = θ + ψ        αₑ = θ − ψ        αᵢ + αₑ = 2θ
+   于是两种非对称模式就是 ψ 的两种符号：
+        αᵢ < αₑ  ⇔  ψ < 0   掠入射（入射光更贴近样品表面）
+        αᵢ > αₑ  ⇔  ψ > 0   掠出射（衍射光更贴近样品表面）
+   用户直接给定"掠"的那一侧的角度（gi 给 αᵢ，ge 给 αₑ），
+   另一侧由 αᵢ+αₑ = 2θ 自动确定，ψ 随之算出。
+   ===================================================================== */
+function tiltNow(){                        // 样品倾角 ψ（度）
+  if(state.asymMode==='gi') return state.graze - state.th;
+  if(state.asymMode==='ge') return state.th - state.graze;
+  return state.psi;
+}
+function setTilt(d){                       // 由倾角反推掠射角
+  if(state.asymMode==='gi')      state.graze = state.th + d;
+  else if(state.asymMode==='ge') state.graze = state.th - d;
+  else                           state.psi   = d;
+}
+function angIn(){  return state.th + tiltNow(); }    // αᵢ
+function angOut(){ return state.th - tiltNow(); }    // αₑ
+/* 出射角滑杆采用宽范围，具体合法性由共面约束求解器在应用时检查并限幅。 */
+function aeLimits(){ return [0.05,89.95]; }
+/* 受控掠射角的合法区间。
+   两个约束：
+     ① 另一侧也要 <90°  ⇒ 该角 ≥ 2θ−89.95°
+     ② 它必须确实更小   ⇒ 该角 < θ      ← 这一条保证"掠入射就是 αᵢ<αₑ"不会翻转
+   （因为 gi: αᵢ<αₑ=2θ−αᵢ ⇔ αᵢ<θ；ge 同理）                                  */
+function grazeLimits(){
+  const two=2*state.th;
+  let lo=Math.max(0.01, two-89.95);
+  let hi=Math.min(89.95, state.th);
+  /* θ 接近 90° 时 2θ→180°，αᵢ 与 αₑ 只能都取 90°，区间退化为一点。
+     这里把区间夹到合法范围内并保证非空，避免滑杆 min>max。 */
+  if(hi<lo){ const mid=Math.min(90, Math.max(0.01,(lo+hi)/2)); lo=mid; hi=mid; }
+  return [lo, Math.max(lo, hi)];
+}
+/* 入射角 ω 的合法区间：ω = θ + ψ = αᵢ，必须落在 (0°,90°) 内，
+   且 αₑ = 2θ − ω 也要在 (0°,90°) 内 ⇒ ω ∈ [2θ−90°, 2θ] ∩ [0°,90°] */
+function omegaRange(){
+  const t2=2*state.th;
+  let lo=Math.max(0.05, t2-89.95);
+  let hi=Math.min(89.95, t2-0.05);
+  /* 兼顾掠入射/掠出射模式对 αᵢ 与 αₑ 大小关系的约束：
+       gi: αᵢ<αₑ ⇔ ω<θ      ge: αᵢ>αₑ ⇔ ω>θ */
+  if(state.asymMode==='gi') hi=Math.min(hi, state.th);
+  if(state.asymMode==='ge') lo=Math.max(lo, state.th);
+  /* 非对称 ω–2θ：θ = ω − Δ 会随 ω 一起变，所以 ω 的可用范围必须用耦合关系
+     直接解出，不能依赖当前 θ —— 否则拖动时范围跟着移动，滑杆会被越夹越紧。 */
+  if(state.omegaAsymLinked){
+    const D=angIn()-state.th;               // 当前 Δ（已由 settleAngles 约束过）
+    lo=Math.max(0.05, 2*D+0.05);           // 要求 αₑ = ω − 2Δ > 0（留 0.05° 余量避开退化点）
+    hi=Math.min(89.95, 90+D-Math.abs(D));   // 要求 αₑ < 90 且 |ψ| < 90−θ
+  }
+  /* θ 接近 90° 时区间会退化，夹到合法范围并保证非空 */
+  if(hi<lo){ const mid=Math.min(90, Math.max(0.05,(lo+hi)/2)); lo=mid; hi=mid; }
+  return [lo, Math.max(lo, hi)];
+}
+
+/* 对称模式下 ψ 的取值范围。
+   反射几何必须同时满足
+        k₀·n < 0  入射光射入样品      ⇔  sin(θ+ψ) > 0
+        k′·n > 0  衍射光射出样品      ⇔  sin(θ−ψ) > 0
+   两者合起来就是 |ψ| < θ。超出后其中一束光会落到样品背面，
+   图像就不再是有效的反射几何（光束方向与晶面朝向都会看起来不对）。 */
+function psiLimit(){
+  // ① |ψ| < θ      → αᵢ、αₑ 都为正（两束光都朝向正确的一侧）
+  // ② |ψ| < 90°−θ  → αᵢ、αₑ 都不超过 90°（两束光在表面法线同一侧，
+  //                   这也是 αᵢ+αₑ=2θ 成立的前提）
+  const m=Math.min(state.th, 89.95-state.th);
+  return Math.max(0.1, Math.min(40, m-0.05));
+}
+function settleAngles(){
+  /* 勾选“ω 与 θ 联动”时按标准 θ–2θ 扫描处理：ω ≡ θ，
+     即样品始终处于对称位置（ψ=0），非对称模式自动关闭。 */
+  if(state.omegaLinked){ state.asymMode='sym'; state.psi=0; return; }
+  /* 非对称 ω–2θ：θ = ω − Δ 会随 ω 变化，而下面的 ψ / 掠射角区间都是按“θ 固定”
+     推导的，若继续套用就会随拖动来回移动、把滑杆越夹越紧。
+     这里改用 omegaRange() 中按耦合关系解出的 ω 区间来保证合法性，因此不再夹 ψ。 */
+  if(state.omegaAsymLinked) return;
+  if(state.asymMode==='sym'){
+    const m=psiLimit();
+    state.psi=Math.max(-m, Math.min(m, state.psi));
+  }else{
+    const L=grazeLimits();
+    state.graze=Math.max(L[0], Math.min(L[1], state.graze));
+  }
+}
+
+/* 每次更新后调用：算出当前几何的全部派生量 */
+function solve(){
+  settleAngles();
+  const mat=material();
+  const psiDeg=tiltNow();
+  const th=state.th*D2R, psi=psiDeg*D2R, phi=state.phi*D2R;
+  const lam=state.lambda;
+  const Rc=orientation(th,psi,phi);
+  const sd=surfaceDef(mat);
+  const n=mv(Rc,sd.n);
+  const n0=[-Math.sin(th),Math.cos(th),0];
+  const a100=mv(Rc,[1,0,0]);
+  const a010=mv(Rc,[0,1,0]);
+  const a001=mv(Rc,[0,0,1]);
+  const d110=mv(Rc,sd.ref);
+  const d1m10=nrm(crs(n,d110));
+  let surfTr=crs(n,[0,0,1]); if(vlen(surfTr)<1e-6) surfTr=d110; surfTr=nrm(surfTr);
+  const k0dir=[1,0,0];
+  const kpdir=[Math.cos(2*th),Math.sin(2*th),0];
+  const k0=scl(k0dir,1/lam), kp=scl(kpdir,1/lam);
+  const C=scl([-1,0,0],1/lam);
+  const Q=scl([-Math.sin(th),Math.cos(th),0],2*Math.sin(th)/lam);
+  const hklF=indicesFromLab(Q,Rc,mat);
+  const hklN=[Math.round(hklF[0]),Math.round(hklF[1]),Math.round(hklF[2])];
+  const hklDev=vlen(sub(hklF,hklN));
+  const hklNF=fAllowed(hklN[0],hklN[1],hklN[2],mat);
+  const Gv=mv(Rc,recipVec(state.h,state.k,state.l,mat));
+  const G=vlen(Gv), d=G>0?1/G:Infinity;
+  const F=fAllowed(state.h,state.k,state.l,mat);
+  const sB=lam*G/2, thB=sB<=1?Math.asin(sB):NaN;
+  const missEw=vlen(sub(Gv,C))-1/lam;
+  const miss=vlen(sub(Gv,Q));
+  const ghat=G>0?scl(Gv,1/G):[0,0,0];
+  const oriDev=G>0?Math.acos(clamp(dot(ghat,n0),-1,1))*R2D:NaN;
+  const incl=G>0?Math.acos(clamp(Math.abs(dot(ghat,n)),0,1))*R2D:NaN;
+  return {mat,hklSel:[state.h,state.k,state.l],th,psi,phi,lam,Rc,n,n0,a100,a010,a001,d110,d1m10,surfRef:d110,surfPerp:d1m10,surfTr,
+          k0dir,kpdir,k0,kp,C,Q,Gv,G,d,F,sB,thB,miss,missEw,ghat,oriDev,incl,
+          hklF,hklN,hklDev,hklNF,psiDeg:psiDeg,
+          ai:state.th+psiDeg,ae:state.th-psiDeg};
+}
+/* ---------------------------------------------------------------------
+   参考坐标系：把整个场景整体旋转，使选定参考方向固定在画面上
+     'beam'    固定入射光（实验室系）—— 不旋转，入射光恒沿 +x
+     'surface' 固定样品表面 —— 表面法线转到 +y（水平），光束与探测器绕它转
+     'plane'   固定衍射晶面 (hkl) —— 晶面法线转到 +y，样品与光束一起转
+   同一个 Q 同时作用于实空间与倒易空间两个视图，保证两图处于同一坐标系。
+   --------------------------------------------------------------------- */
+const FRAME_NAME={beam:'固定入射光',surface:'固定样品表面',plane:'固定衍射晶面'};
+function frameRotation(M,mode){
+  const I=[[1,0,0],[0,1,0],[0,0,1]];
+  if(mode!=='surface' && mode!=='plane') return I;
+  const ref=(mode==='surface') ? M.n : M.ghat;   // 要固定的那个面的法线
+  if(vlen(ref)<1e-9) return I;
+  // 关键：只绕散射平面的法线 ẑ 旋转。
+  //   把参考面在散射平面内的迹线 (ref × ẑ) 转到水平 → 该面看上去水平；
+  //   同时 ẑ 保持不变 → 散射平面始终落在屏幕平面内，两束光与角度圆弧永远正确。
+  //   当反射正好满足条件时 ref 就在散射平面内，此时该面严格水平。
+  let t=crs(ref,[0,0,1]);
+  if(vlen(t)<1e-6) t=crs(M.k0dir,[0,0,1]);       // 退化：ref 平行于 ẑ
+  if(vlen(t)<1e-6) return I;
+  t=nrm(t);
+  return rot([0,0,1], -Math.atan2(t[1],t[0]));
+}
+/* 把 solve() 结果整体旋转到目标参考系 */
+function rotM(M,Q){
+  const R=v=>mv(Q,v), O=Object.assign({},M);
+  O.Rc=mm(Q,M.Rc);
+  O.n=R(M.n); O.n0=R(M.n0); O.a100=R(M.a100); O.a010=R(M.a010); O.a001=R(M.a001);
+  O.d110=R(M.d110); O.d1m10=R(M.d1m10); O.surfRef=R(M.surfRef); O.surfPerp=R(M.surfPerp); O.surfTr=R(M.surfTr);
+  O.k0dir=R(M.k0dir); O.kpdir=R(M.kpdir); O.k0=R(M.k0); O.kp=R(M.kp);
+  O.C=R(M.C); O.Q=R(M.Q); O.Gv=R(M.Gv); O.ghat=R(M.ghat);
+  return O;
+}
+
+/* 给定 hkl，反解出让该点正好落在 Ewald 球上的 (θ, ψ, φ) */
+/* 求所有满足 Rz(ψ)·R_n0(φ)·v = n0 的候选解（v = R_base(θB)·nrm([hkl])）。
+   绕 n0 转 φ 时 R_n0(φ)v 的 z 分量为 w_z·cosφ + (n0×v)_z·sinφ，
+   令其为 0 得到两个相差 180° 的 φ；再用 ψ 在散射平面内把它转到 n0。
+   两个分支恰好给出 ψ 的镜像一对（±|ψ|）。 */
+/* 求所有满足 Rz(ψ)·R_n0(φ)·v = n0 的候选解，其中 v = R_base(θB)·nrm([hkl])。
+   绕 n0 转 φ 时 R_n0(φ)v 的 z 分量为 w_z·cosφ + (n0×v)_z·sinφ，
+   令其为 0 得到两个相差 180° 的 φ；随后用 ψ 在散射平面内把它转到 n0。
+   这两个分支恰好给出 ψ 的镜像一对（±|ψ|）——必须都保留，
+   因为掠入射需要 ψ<0、掠出射需要 ψ>0。 */
+function alignSols(h,k,l,thB){
+  const n0=[-Math.sin(thB),Math.cos(thB),0];
+  const v=mv(baseMat(thB),nrm(recipVec(h,k,l)));
+  const w=sub(v,scl(n0,dot(v,n0))), pp=crs(n0,v);
+  const A=w[2], B=pp[2];
+  const cands=[];
+  if(Math.hypot(A,B)<1e-12){ cands.push(0,Math.PI/2,Math.PI,3*Math.PI/2); }
+  else { const f0=Math.atan2(-A,B); cands.push(f0,f0+Math.PI); }
+  const out=[];
+  for(const ph of cands){
+    const u=mv(rot(n0,ph),v);
+    if(Math.abs(u[2])>1e-7) continue;
+    const psi=wrapPi(Math.atan2(n0[1],n0[0])-Math.atan2(u[1],u[0]))*R2D;
+    out.push({phi:((ph*R2D)%360+360)%360, psiDeg:psi, abs:Math.abs(psi)});
+  }
+  return out;
+}
+
+/* 反解出让选定 (hkl) 满足布拉格条件、且落在当前扫描模式下的 θ / ψ / φ */
+function autoAlign(){
+  const {h,k,l}=state, mat=material();
+  const ext=(fAllowed(h,k,l,mat)===0);
+  const G=reciprocalMag(h,k,l,mat);
+  const sB=state.lambda*G/2;
+  if(sB>=0.999){ note('当前波长下 2d·sinθ = λ 无解（|G| > 2/λ）', true); return false; }
+  const thB=Math.asin(sB), thDeg=thB*R2D;
+  const sols=alignSols(h,k,l,thB);
+  if(!sols.length){ note('('+h+k+l+') 自动对准求解失败。', true); return false; }
+  const lim=Math.min(thDeg, 90-thDeg);
+  const feas=sols.filter(s=>s.abs < lim-1e-6);
+  if(!feas.length){
+    const sn=nrm(recipVec(mat.surface[0],mat.surface[1],mat.surface[2],mat));
+    const gn=nrm(recipVec(h,k,l,mat));
+    const incl=Math.acos(clamp(Math.abs(dot(gn,sn)),0,1))*R2D;
+    const alt=alignSols(-h,-k,-l,thB).filter(s=>s.abs < lim-1e-6);
+    note('('+h+k+l+') 无法对准到 +2θ 一侧的探测器：该晶面与当前表面 ('+mat.surface.join(' ')+
+         ') 的夹角是 '+incl.toFixed(2)+'°，共面反射几何要求它小于 min(θB, 90°−θB) = '+lim.toFixed(2)+
+         '°（θB = '+thDeg.toFixed(2)+'°）。'+ (alt.length ? ('提示：('+(-h)+(-k)+(-l)+
+         ') 是同一组晶面的反向，它可以对准到 +2θ 一侧，请改用这一组。') :
+         ('此时入射光或衍射光会落到样品背面，需要改用与表面夹角更小的晶面。')), true);
+    return false;
+  }
+  const neg=feas.filter(s=>s.psiDeg<0).sort((a,b)=>a.abs-b.abs);
+  const pos=feas.filter(s=>s.psiDeg>0).sort((a,b)=>a.abs-b.abs);
+  let pick=null;
+  if(state.asymMode==='gi' && neg.length) pick=neg[0];
+  else if(state.asymMode==='ge' && pos.length) pick=pos[0];
+  else pick=feas.slice().sort((a,b)=>a.abs-b.abs)[0];
+  state.th=thDeg; setTilt(pick.psiDeg); state.phi=pick.phi;
+  note(ext ? ('已按 ('+h+k+l+') 的几何位置反解出 θ / ψ / φ；但'+structureRuleText(mat).replace(/。$/,'')+'，实空间不会出现衍射强度。')
+           : ('已反解出使 ('+h+k+l+') 满足布拉格条件的 θ / ψ / φ。'), ext);
+  return true;
+}
+function note(msg,warn){
+
+  const el=document.getElementById('hExt');
+  el.textContent=msg;
+  el.className = warn ? 'hint warn' : 'hint';
+}
+
+/* =====================================================================
+   三、轻量 3D 渲染器（Canvas2D + 画家算法，无外部依赖）
+   ===================================================================== */
+class View3D{
+  constructor(cv,opt){
+    opt=opt||{};
+    this.cv=cv; this.ctx=cv.getContext('2d');
+    this.az=(opt.az!=null?opt.az:70)*D2R;
+    this.el=(opt.el!=null?opt.el:20)*D2R;
+    this.az0=this.az; this.el0=this.el;
+    this.zoom=1;
+    this.radius=opt.radius||1.8;
+    this.target=opt.target||[0,0,0];
+    this.baseTarget=(opt.target||[0,0,0]).slice();
+    this.dist=opt.dist||3.0;
+    this.items=[];
+    this.dpr=Math.min(2,window.devicePixelRatio||1);
+    this.w=1; this.h=1;
+    this._initEvents();
+  }
+  _initEvents(){
+    const cv=this.cv; let dragging=false,lx=0,ly=0;
+    cv.addEventListener('pointerdown',e=>{dragging=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);e.preventDefault();});
+    cv.addEventListener('pointermove',e=>{
+      if(!dragging) return;
+      const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+      this.az-=dx*0.0075;
+      this.el=clamp(this.el+dy*0.0075,-1.45,1.45);
+      schedule();
+    });
+    const stop=e=>{ if(!dragging)return; dragging=false; try{cv.releasePointerCapture(e.pointerId);}catch(_){}};
+    cv.addEventListener('pointerup',stop); cv.addEventListener('pointercancel',stop);
+    cv.addEventListener('wheel',e=>{e.preventDefault();this.zoom=clamp(this.zoom*Math.exp(-e.deltaY*0.0012),0.4,4.5);schedule();},{passive:false});
+    cv.addEventListener('dblclick',()=>{this.reset();schedule();});
+  }
+  reset(){ this.az=this.az0; this.el=this.el0; this.zoom=1; }
+
+  resize(){
+    const w=this.cv.clientWidth||1, h=this.cv.clientHeight||1, dpr=this.dpr;
+    if(this.cv.width!==Math.round(w*dpr)||this.cv.height!==Math.round(h*dpr)){
+      this.cv.width=Math.round(w*dpr); this.cv.height=Math.round(h*dpr);
+    }
+    this.w=w; this.h=h;
+  }
+  prepare(){
+    this.resize();
+    const R=this.radius, d=this.dist*R;
+    const eye=[this.target[0]+d*Math.cos(this.el)*Math.cos(this.az),
+               this.target[1]+d*Math.sin(this.el),
+               this.target[2]+d*Math.cos(this.el)*Math.sin(this.az)];
+    const f=nrm(sub(this.target,eye));
+    let up=[0,1,0], r=crs(f,up);
+    if(vlen(r)<1e-5){ up=[0,0,1]; r=crs(f,up); }
+    r=nrm(r);
+    const u=crs(r,f);
+    this._eye=eye; this._f=f; this._r=r; this._u=u;
+    this._focal=1.32*Math.min(this.w,this.h)*this.zoom;
+  }
+  depthOf(p){ return dot(sub(p,this._eye),this._f); }
+  toScreen(p){
+    const v=sub(p,this._eye), z=dot(v,this._f);
+    if(z<=0.06) return null;
+    const s=this._focal/z;
+    return {x:this.w/2+dot(v,this._r)*s, y:this.h/2-dot(v,this._u)*s, z:z, s:s};
+  }
+  clear(){ this.items.length=0; }
+  line(a,b,o){ this.items.push({t:'l',a:a,b:b,o:o||{}}); }
+  pt(p,o){ this.items.push({t:'p',p:p,o:o||{}}); }
+  txt(p,s,o){ this.items.push({t:'t',p:p,s:s,o:o||{}}); }
+  poly(pts,o){ this.items.push({t:'g',pts:pts,o:o||{}}); }
+
+  draw(){
+    const ctx=this.ctx, w=this.w, h=this.h, R=this.radius;
+    ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+    ctx.clearRect(0,0,w,h);
+    const out=[];
+    for(const it of this.items){
+      if(it.t==='l'){
+        const d0=sub(it.b,it.a), L=vlen(d0);
+        const n=Math.max(1,Math.min(26,Math.ceil(L/(R*0.2))));
+        for(let i=0;i<n;i++){
+          const A=add(it.a,scl(d0,i/n)), B=add(it.a,scl(d0,(i+1)/n));
+          const pa=this.toScreen(A), pb=this.toScreen(B);
+          if(!pa||!pb) continue;
+          out.push({k:'l',a:pa,b:pb,z:(pa.z+pb.z)/2,o:it.o,head:(i===n-1)});
+        }
+      } else if(it.t==='p'||it.t==='t'){
+        const pa=this.toScreen(it.p); if(!pa) continue;
+        out.push({k:it.t,a:pa,z:pa.z+(it.t==='t'?-0.06:0),o:it.o,s:it.s});
+      } else if(it.t==='g'){
+        const ps=[]; let zs=0, ok=true;
+        for(const p of it.pts){ const q=this.toScreen(p); if(!q){ok=false;break;} ps.push(q); zs+=q.z; }
+        if(!ok) continue;
+        out.push({k:'g',a:ps,z:zs/ps.length,o:it.o});
+      }
+    }
+    out.sort((A,B)=>B.z-A.z);
+
+    for(const x of out){
+      const o=x.o;
+      if(x.k==='l'){
+        ctx.save();
+        ctx.globalAlpha=o.alpha==null?1:o.alpha;
+        ctx.strokeStyle=o.c||'#fff'; ctx.lineWidth=o.w||1.4;
+        ctx.lineCap='round';
+        if(o.dash) ctx.setLineDash(o.dash);
+        if(o.glow){ ctx.shadowColor=o.c; ctx.shadowBlur=o.glow; }
+        ctx.beginPath(); ctx.moveTo(x.a.x,x.a.y); ctx.lineTo(x.b.x,x.b.y); ctx.stroke();
+        if(x.head && o.head){
+          const dx=x.b.x-x.a.x, dy=x.b.y-x.a.y, L=Math.hypot(dx,dy)||1;
+          const ux=dx/L, uy=dy/L, hs=o.head;
+          ctx.beginPath();
+          ctx.moveTo(x.b.x,x.b.y);
+          ctx.lineTo(x.b.x-ux*hs+uy*hs*0.42, x.b.y-uy*hs-ux*hs*0.42);
+          ctx.lineTo(x.b.x-ux*hs-uy*hs*0.42, x.b.y-uy*hs+ux*hs*0.42);
+          ctx.closePath(); ctx.fillStyle=o.c||'#fff'; ctx.fill();
+        }
+        ctx.restore();
+      } else if(x.k==='p'){
+        ctx.save();
+        ctx.globalAlpha=o.alpha==null?1:o.alpha;
+        if(o.glow){ ctx.shadowColor=o.c; ctx.shadowBlur=o.glow; }
+        ctx.beginPath(); ctx.arc(x.a.x,x.a.y,o.r||3,0,6.2832);
+        ctx.fillStyle=o.c; ctx.fill();
+        if(o.ring){ ctx.lineWidth=1.1; ctx.strokeStyle=o.ring; ctx.stroke(); }
+        ctx.restore();
+      } else if(x.k==='t'){
+        ctx.save();
+        ctx.globalAlpha=o.alpha==null?1:o.alpha;
+        const size=o.size||11;
+        ctx.font=(o.weight||700)+' '+size+'px "Segoe UI","Microsoft YaHei",system-ui,sans-serif';
+        ctx.textAlign=o.align||'left'; ctx.textBaseline='middle';
+        const tx=x.a.x+(o.dx||0), ty=x.a.y+(o.dy||0);
+        if(o.bg!==false){
+          const m=ctx.measureText(x.s).width+11, ht=size+8;
+          let bx=tx-5.5;
+          if((o.align||'left')==='center') bx=tx-m/2;
+          if(o.align==='right') bx=tx-m+5.5;
+          ctx.fillStyle=o.bgc||'rgba(4,11,19,.74)';
+          ctx.beginPath();
+          if(ctx.roundRect) ctx.roundRect(bx,ty-ht/2,m,ht,7); else ctx.rect(bx,ty-ht/2,m,ht);
+          ctx.fill();
+        }
+        ctx.fillStyle=o.c||'#dcf0fa';
+        ctx.fillText(x.s,tx,ty);
+        ctx.restore();
+      } else if(x.k==='g'){
+        ctx.save();
+        ctx.globalAlpha=o.alpha==null?1:o.alpha;
+        ctx.beginPath();
+        x.a.forEach((q,i)=>{ i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y); });
+        ctx.closePath();
+        if(o.fill){ ctx.fillStyle=o.fill; ctx.fill(); }
+        if(o.stroke){ ctx.strokeStyle=o.stroke; ctx.lineWidth=o.w||1; if(o.dash)ctx.setLineDash(o.dash); ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+  }
+}
+
+/* 球面线框：按到视点的远近区分前/后半球的亮度 */
+function wireSphere(v,c,R,colFar,colNear){
+  const nLat=6,nLon=10,seg=48;
+  const cz=v.depthOf(c);
+  const push=(pts)=>{
+    for(let i=0;i<pts.length-1;i++){
+      const mz=v.depthOf(scl(add(pts[i],pts[i+1]),0.5));
+      const front=mz<cz;
+      v.line(pts[i],pts[i+1],{c:front?colNear:colFar, w:front?1.15:1, alpha:front?0.46:0.14});
+    }
+  };
+  for(let i=1;i<nLat;i++){
+    const t=Math.PI*i/nLat, r=R*Math.sin(t), y=R*Math.cos(t), pts=[];
+    for(let j=0;j<=seg;j++){ const a=2*Math.PI*j/seg; pts.push([c[0]+r*Math.cos(a),c[1]+y,c[2]+r*Math.sin(a)]); }
+    push(pts);
+  }
+  for(let j=0;j<nLon;j++){
+    const a=2*Math.PI*j/nLon, pts=[];
+    for(let i=0;i<=seg;i++){ const t=Math.PI*i/seg; pts.push([c[0]+R*Math.sin(t)*Math.cos(a),c[1]+R*Math.cos(t),c[2]+R*Math.sin(t)*Math.sin(a)]); }
+    push(pts);
+  }
+  // 轮廓大圆
+  let e1=crs(v._f,[0,1,0]); if(vlen(e1)<1e-4) e1=crs(v._f,[0,0,1]); e1=nrm(e1);
+  const e2=nrm(crs(v._f,e1)), pts=[];
+  for(let j=0;j<=seg;j++){ const a=2*Math.PI*j/seg; pts.push(add(c,add(scl(e1,R*Math.cos(a)),scl(e2,R*Math.sin(a))))); }
+  for(let i=0;i<pts.length-1;i++) v.line(pts[i],pts[i+1],{c:colNear,w:1.7,alpha:0.7});
+}
+
+/* 散射平面（x-y 平面）内两向量之间的有符号夹角 */
+function sgnAng(a,b){ return Math.atan2(a[0]*b[1]-a[1]*b[0], a[0]*b[0]+a[1]*b[1]); }
+
+/* 圆弧：在给定平面上由 a0 转到 a1 */
+function arc3(v,c,r,e1,e2,a0,a1,o){
+  const n=Math.max(6,Math.round(Math.abs(a1-a0)*28)), pts=[];
+  for(let i=0;i<=n;i++){
+    const a=a0+(a1-a0)*i/n;
+    pts.push(add(c,add(scl(e1,r*Math.cos(a)),scl(e2,r*Math.sin(a)))));
+  }
+  for(let i=0;i<pts.length-1;i++) v.line(pts[i],pts[i+1],o);
+}
+/* =====================================================================
+   四、两个 3D 场景
+   ===================================================================== */
+const COL={
+  gold:'#ffd166', cyan:'#41dcff', pink:'#ff7ab6', green:'#5ee6a8',
+  violet:'#9d8cff', red:'#ff8282', slate:'#8fa8bb', dim:'#5d7688', white:'#e9f4fb'
+};
+
+function drawDiffractionPrompt(v,M,slot,dy){
+  if(!M||M.hklDev>=0.05)return;
+  const ext=(M.hklNF===0);
+  const name=(state.appMode==='compare'&&slot)?('材料 '+slot+' '):'';
+  const msg=ext?'满足布拉格条件，但发生系统消光，无衍射峰':'发生衍射';
+  v.txt(scl(M.n,0.94),'「'+name+'('+M.hklN.join(',')+') 晶面'+msg+'」',{c:ext?'#3d2606':'#06210f',size:ext?11.5:13.5,align:'center',dy:dy||0,bgc:ext?'rgba(255,196,96,.95)':'rgba(94,230,168,.95)'});
+}
+/* ---------- 场景 1：实空间衍射光路 ---------- */
+function buildReal(v,M){
+  const disc=1.0, mat=M.mat||material();
+  const p1=M.d110, p2=M.d1m10;          // 样品面内的两个正交晶向
+  const n=M.n;
+  const sceneScale=0.32/Math.max(0.5,mat.c/4);
+
+  /* 散射平面（入射/衍射平面）轮廓 */
+  const corners=[[-1.88,-1.30,0],[1.88,-1.30,0],[1.88,1.88,0],[-1.88,1.88,0]];
+  v.poly(corners,{fill:'rgba(120,180,220,.030)',stroke:'rgba(140,190,225,.20)',w:1,dash:[5,6]});
+  v.txt([1.83,1.76,0],'入射 / 衍射平面',{c:'rgba(170,205,230,.62)',size:10.5,align:'right',bg:false});
+
+  /* ★ (hkl) 衍射晶面：中间一层 + 上下各一层，共 3 层，间距为 d(hkl) */
+  if(state.showPlanes && M.G>0){
+    const gh=M.ghat;                 // 晶面法线（实验室坐标）
+    const dsp=1/M.G;                 // 面间距 (Å)
+    const SC=sceneScale;            // Å → 场景单位（以当前材料的 c/4 面间距为基准）
+    const step=dsp*SC, half0=1, N=3;  // 只画 3 层，避免平面簇过密
+    let pe1=crs(gh,[0,1,0]); if(vlen(pe1)<1e-4) pe1=crs(gh,[0,0,1]); pe1=nrm(pe1);
+    const pe2=nrm(crs(gh,pe1));
+    const inC=(M.F>0)&&Math.abs(M.miss)<0.004;
+    const rad=0.86;
+    for(let j=0;j<N;j++){
+      const off=(j-half0)*step, c0=scl(gh,off), pts=[];
+      for(let i=0;i<48;i++){ const a2=2*Math.PI*i/48;
+        pts.push(add(c0,add(scl(pe1,rad*Math.cos(a2)),scl(pe2,rad*Math.sin(a2))))); }
+      const mid=(j===half0);
+      v.poly(pts,{
+        fill: inC?'rgba(255,111,43,.125)':'rgba(198,132,104,.055)',
+        stroke: inC?(mid?'rgba(255,152,78,.96)':'rgba(255,116,48,.50)')
+                   :(mid?'rgba(222,158,120,.60)':'rgba(196,144,120,.27)'),
+        w: mid?2.0:1.25, alpha:1});
+    }
+    /* d 间距标注（跨在中间两层晶面之间） */
+    const mk=add(scl(pe1,rad*0.5),scl(pe2,rad*0.5));
+    const pA=add(mk,scl(gh,-step*0.5)), pB=add(mk,scl(gh,step*0.5));
+    const cc=inC?'rgba(255,172,105,.96)':'rgba(214,172,146,.72)';
+    v.line(pA,pB,{c:cc,w:1.5,alpha:0.95,head:6});
+    v.line(sub(pA,scl(pe1,0.05)),add(pA,scl(pe1,0.05)),{c:cc,w:1.5,alpha:0.85});
+    v.line(sub(pB,scl(pe1,0.05)),add(pB,scl(pe1,0.05)),{c:cc,w:1.5,alpha:0.85});
+    /* 标注 */
+    const labPt=add(scl(gh,half0*step),scl(pe2,rad*0.94));
+    v.txt(labPt,'('+((M.hklSel||[state.h,state.k,state.l]).join(''))+') 衍射晶面 · d = '+dsp.toFixed(3)+' Å'+(inC?' · 满足布拉格条件':''),
+          {c:inC?'#ffd3ac':'#dcc4b4',size:11,dx:8});
+  }
+
+  /* ★ 虚拟晶面（分数密勒指数）
+     法线沿当前所需的衍射矢量方向 Q̂，面间距 d = 1/|Q| = λ/(2 sinθ)。
+     这组面本身就是按布拉格条件“造”出来的，所以恒满足衍射条件——
+     它对应的衍射光就是沿 2θ 方向的那束（虚拟衍射光）。
+     它的分数指数一旦落到整数上，就与真实晶面重合、真正发生衍射。 */
+  if(state.showVirtual && M.G>0){
+    const vn=nrm(M.Q);                                        // 虚拟晶面法线 = 衍射矢量方向
+    const dV=state.lambda/(2*Math.max(1e-6,Math.sin(M.th)));  // λ/(2sinθ)
+    const stepV=dV*sceneScale;                               // 与真实晶面同一比例尺
+    /* 最多只画 3 片（中间一片 + 上下各一片），避免遮挡真实晶面、光束等信息；
+       同时要求外层面落在可视范围内（θ 很小时 d 很大，面间距会超出画面）。 */
+    const offs=[0];
+    if(stepV<=0.95){ offs.push(stepV); offs.push(-stepV); }
+    let ve1=crs(vn,[0,1,0]); if(vlen(ve1)<1e-4) ve1=crs(vn,[0,0,1]); ve1=nrm(ve1);
+    const ve2=nrm(crs(vn,ve1));
+    /* 分数指数只要落在整数附近（±0.05 r.l.u.）就算与真实晶面重合 */
+    const TOLV=0.05, rv=0.80;
+    const hit=(M.hklDev<TOLV);
+    const extinct=hit&&(M.hklNF===0);       // 重合但结构因子为 0 → 系统消光
+    const cr=extinct?'255,190,90':'94,230,168';
+    for(const off of offs){
+      const c0=scl(vn,off), mid=(Math.abs(off)<1e-9), pts=[];
+      for(let i=0;i<48;i++){ const a2=2*Math.PI*i/48;
+        pts.push(add(c0,add(scl(ve1,rv*Math.cos(a2)),scl(ve2,rv*Math.sin(a2))))); }
+      v.poly(pts,{fill:hit?('rgba('+cr+',.06)'):'rgba(94,230,168,.022)',
+                  stroke:hit?(mid?('rgba('+cr+',.95)'):('rgba('+cr+',.5)'))
+                            :(mid?'rgba(94,230,168,.72)':'rgba(94,230,168,.3)'),
+                  w:mid?2.0:1.2, dash:[6,5]});
+    }
+    /* 虚拟晶面法线 n̂ = 当前所需的衍射矢量方向 Q̂，垂直于这一组虚拟晶面 */
+    v.line([0,0,0], scl(vn,1.28), {c:hit?(extinct?'#ffc45c':'#5ee6a8'):'rgba(94,230,168,.85)',
+                                   w:2.2, head:10, dash:[7,5], glow:hit?9:5, alpha:0.95});
+    v.pt(scl(vn,1.28), {c:hit?(extinct?'#ffc45c':'#5ee6a8'):'rgba(94,230,168,.9)', r:3.2, glow:8});
+    v.txt(scl(vn,1.35), '虚拟晶面法线 n̂', {c:hit?(extinct?'#ffd79a':'#b6ffdc'):'#9ff5c8', size:11.5});
+
+    const offMax=Math.max.apply(null,offs.map(Math.abs));
+    v.txt(add(scl(vn,-offMax),scl(ve2,rv*0.98)),
+          '虚拟晶面 ('+M.hklF.map(x=>x.toFixed(2)).join(', ')+') · d = '+dV.toFixed(3)+' Å',
+          {c:'#9ff5c8',size:11,dx:-8,align:'right'});
+    /* 虚拟晶面与真实晶面重合 → 真正发生衍射 */
+    if(hit){
+      v.txt(scl(M.n,0.94),
+            extinct ? ('「('+M.hklN.join(',')+') 晶面满足布拉格条件，但发生系统消光，无衍射峰」')
+                    : ('「('+M.hklN.join(',')+') 晶面发生衍射」'),
+            {c:extinct?'#3d2606':'#06210f', size:extinct?11.5:13.5, align:'center',
+             bgc:extinct?'rgba(255,196,96,.95)':'rgba(94,230,168,.95)'});
+    }
+  }
+
+
+  /* 样品圆片（含晶向网格，用于体现方位角 φ 的旋转） */
+  const ring=[];
+  for(let i=0;i<=72;i++){ const a=2*Math.PI*i/72; ring.push(add(scl(p1,disc*Math.cos(a)),scl(p2,disc*Math.sin(a)))); }
+  v.poly(ring,{fill:'rgba(48,132,150,.20)',stroke:'rgba(120,225,215,.55)',w:1.4});
+
+  const step=0.2;
+  for(let t=-disc;t<=disc+1e-6;t+=step){
+    const h=Math.sqrt(Math.max(0,disc*disc-t*t));
+    const o=scl(p2,t);
+    v.line(add(o,scl(p1,-h)),add(o,scl(p1,h)),{c:'rgba(120,220,210,.16)',w:1});
+    const o2=scl(p1,t);
+    v.line(add(o2,scl(p2,-h)),add(o2,scl(p2,h)),{c:'rgba(120,220,210,.16)',w:1});
+  }
+
+  /* 样品坐标系：晶向 */
+  v.line([0,0,0],scl(M.a100,0.82),{c:'rgba(157,140,255,.62)',w:1.4,head:7});
+  v.line([0,0,0],scl(M.a010,0.82),{c:'rgba(157,140,255,.62)',w:1.4,head:7});
+  v.txt(scl(M.a100,0.9),'[100]',{c:'rgba(180,168,255,.85)',size:10.5});
+  v.txt(scl(M.a010,0.9),'[010]',{c:'rgba(180,168,255,.85)',size:10.5});
+  v.line([0,0,0],scl(p1,1.3),{c:COL.violet,w:2.6,head:11,glow:8});
+  v.txt(scl(p1,1.36),'[110] 面内投影',{c:'#c6bcff',size:12});
+  v.line([0,0,0],scl(p2,1.05),{c:'rgba(157,140,255,.45)',w:1.6,head:8});
+
+  /* 表面法线 [001] */
+  v.line([0,0,0],scl(n,1.3),{c:COL.pink,w:2.2,head:10,dash:[7,5],glow:6});
+  v.txt(scl(n,1.36),'(' + mat.surface.join(' ') + ') 表面法线',{c:'#ffd0e6',size:11.5});
+
+  /* ★ 相反光路（时间反演）：把入射束与衍射束的传播方向整体反向。
+     同一组晶面、同一个衍射矢量 G 仍然满足布拉格条件（互易定理），
+     只是两者位置互换：原来的衍射方向变成入射，原来的入射方向变成衍射。 */
+  const rev=!!state.revPath;
+  const dirIn  = rev ? scl(M.kpdir,-1) : M.k0dir;    // 入射光传播方向
+  const dirOut = rev ? scl(M.k0dir,-1) : M.kpdir;    // 衍射光传播方向
+
+  /* 入射 X 射线：沿 dirIn 射到原点 */
+  const k0d=dirIn;
+  const k0perp=[-k0d[1],k0d[0],0];
+  v.line(scl(k0d,-1.95),[0,0,0],{c:COL.gold,w:3,head:11,glow:9});
+  v.txt(add(scl(k0d,-1.80),scl(k0perp,0.15)), rev?'入射 X 射线  k₀（相反光路）':'入射 X 射线  k₀',{c:'#ffe6b0',size:12});
+
+  /* 衍射束 k′ */
+  const on = (M.F>0) && Math.abs(M.miss)<0.004;
+  const near = (M.F>0) && Math.abs(M.miss)<0.03;
+  const end=scl(dirOut,1.9);
+  v.line([0,0,0],end,{c:on?COL.cyan:(near?'#7fd8e8':'rgba(120,160,180,.55)'),w:on?3:2,
+                      head:11,glow:on?10:0,dash:on?null:[7,6]});
+  const perp=nrm(crs([0,0,1],dirOut));   // 散射平面内、垂直于 k′
+  v.line(sub(end,scl(perp,0.15)),add(end,scl(perp,0.15)),{c:on?COL.cyan:'rgba(120,160,180,.5)',w:4.5,alpha:0.85});
+  v.txt(add(end,scl(perp,0.2)),'探测器 @ 2θ',{c:on?'#bff2ff':'#8ea9b8',size:11,dx:8});
+  v.txt(scl(dirOut,1.15),'k′',{c:on?'#bff2ff':'#8ea9b8',size:12,dx:6});
+
+  /* ---- 非对称扫描的视觉区分：谁的角度小，谁就是"掠"的那一侧 ---- */
+  const sr=M.surfTr;                       // 表面迹线（散射平面内）
+  const aIz=90-Math.acos(Math.min(1,Math.abs(dot(dirIn ,M.n))))*R2D;   // 入射掠射角
+  const aOz=90-Math.acos(Math.min(1,Math.abs(dot(dirOut,M.n))))*R2D;   // 出射掠射角
+  const grazingIn=(aIz<aOz);               // 掠入射 ⇔ αᵢ<αₑ ；掠出射 ⇔ αᵢ>αₑ
+
+  // (1) 入射光在样品表面的照射长度 ∝ 1/sin αᵢ
+  const elong=1/Math.sin(Math.max(0.15,aIz)*D2R);
+  const hl=Math.min(1.75, 0.11*Math.max(1,elong));
+  v.line(scl(sr,-hl),scl(sr,hl),{c:'#ffe066',w:7,alpha:0.32,glow:16});
+  v.pt(scl(sr,-hl),{c:'#ffe066',r:3.4,glow:12,alpha:0.9});
+  v.pt(scl(sr, hl),{c:'#ffe066',r:3.4,glow:12,alpha:0.9});
+  v.txt(scl(sr,-hl),'光斑 ×'+elong.toFixed(1)+(hl>1.02?' 已过照':''),
+        {c:'#ffe9a8',size:10.5,dx:-8,align:'right'});
+
+  // (2) 表面迹线：给掠射角一个明确参照
+  v.line(scl(sr,-1.20),scl(sr,1.20),{c:'rgba(130,235,225,.9)',w:2.4,alpha:0.9,glow:7});
+
+  // (3) 2θ 弧 + ω 弧（入射角）+ αₑ 弧（出射角）
+  const ex=[1,0,0], ey=[0,1,0];
+  const aK=Math.atan2(dirIn[1],dirIn[0]), aP=Math.atan2(dirOut[1],dirOut[0]);
+  const d2=sgnAng(dirIn,dirOut);
+  arc3(v,[0,0,0],1.00,ex,ey,aK,aK+d2,{c:'rgba(65,220,255,.6)',w:1.5,alpha:0.8});
+  const am2=aK+d2*0.5;
+  v.txt(scl([Math.cos(am2),Math.sin(am2),0],1.08),'2θ = '+(2*state.th).toFixed(1)+'°',
+        {c:'#9fe9ff',size:11,align:'center'});
+  const acuteTo=(x)=>{ let d=sgnAng(x,sr); if(Math.abs(d)>Math.PI/2) d-=Math.sign(d)*Math.PI; return d; };
+  const dI=acuteTo(dirIn), dO=acuteTo(dirOut);
+  arc3(v,[0,0,0],0.60,ex,ey,aK,aK+dI,
+       {c:grazingIn?'#ffd166':'rgba(255,209,102,.42)',w:grazingIn?3.0:1.4,alpha:grazingIn?1:0.65,glow:grazingIn?10:0});
+  v.txt(scl([Math.cos(aK+dI*0.5),Math.sin(aK+dI*0.5),0],0.78),'ω = '+aIz.toFixed(2)+'°',
+        {c:'#ffe066',size:12.5,align:'center',weight:800});
+  arc3(v,[0,0,0],0.74,ex,ey,aP,aP+dO,
+       {c:grazingIn?'rgba(94,230,168,.42)':'#5ee6a8',w:grazingIn?1.4:3.0,alpha:grazingIn?0.65:1,glow:grazingIn?0:10});
+  v.txt(scl([Math.cos(aP+dO*0.5),Math.sin(aP+dO*0.5),0],0.90),'αₑ = '+aOz.toFixed(2)+'°',
+        {c:grazingIn?'#9fc8b4':'#b6ffdc',size:grazingIn?10.5:12,align:'center'});
+
+  // (4) 工况标签：直接用大小关系说明属于哪种模式
+  if(state.asymMode!=='sym'){
+    v.txt(scl(sr, grazingIn?-1.34:1.34),
+          (grazingIn?'掠入射 αᵢ<αₑ':'掠出射 αᵢ>αₑ')+'  (αᵢ='+aIz.toFixed(2)+'°, αₑ='+aOz.toFixed(2)+'°)',
+          {c:grazingIn?'#ffe066':'#8dffcd',size:12,align:grazingIn?'right':'left'});
+  }
+
+  v.pt([0,0,0],{c:'#ffffff',r:3.2,glow:10});
+}
+
+function drawOrientationAngles(v,M,Rs){
+  const O=[0,0,0];
+  let n=nrm(M.n||[0,1,0]); const n0=nrm(M.n0||n); let sr=nrm(M.surfRef||M.d110||[1,0,0]); sr=nrm(sub(sr,scl(n,dot(sr,n))));
+  const rad=Math.max(0.16,0.28*Rs);
+  v.line(O,scl(n,rad*1.65),{c:'#ffd0e6',w:2.2,head:8,dash:[5,4],glow:6,alpha:0.95});
+  v.txt(scl(n,rad*1.82),'表面法线',{c:'#ffd0e6',size:10.5,dx:8});
+  const psiRad=state.psi*D2R, axis=nrm(crs(n0,n));
+  if(vlen(axis)>1e-5){ const e2=nrm(crs(axis,n0)); arc3(v,O,rad,n0,e2,0,psiRad,{c:'#ffb7d5',w:2.0,alpha:0.95,glow:5}); const a=psiRad*0.5, mid=add(scl(n0,rad*1.2*Math.cos(a)),scl(e2,rad*1.2*Math.sin(a))); v.txt(mid,'ψ = '+state.psi.toFixed(2)+'°',{c:'#ffd0e6',size:11,align:'center',bg:true}); }
+  else v.txt(scl(n,rad*1.9),'ψ = '+state.psi.toFixed(2)+'°',{c:'#ffd0e6',size:11,dx:8});
+  const phiRad=state.phi*D2R, ref0=mv(rot(n,-phiRad),sr), pe2=nrm(crs(n,ref0));
+  v.line(O,scl(ref0,rad*1.75),{c:'rgba(157,140,255,.6)',w:1.6,head:7,dash:[5,4]});
+  v.line(O,scl(sr,rad*1.9),{c:'#b795ff',w:2.0,head:8,glow:6,alpha:0.95});
+  v.txt(scl(ref0,rad*1.98),'φ = 0 参考方向',{c:'#c9b6ff',size:10.5,dx:8});
+  if(vlen(pe2)>1e-5&&Math.abs(state.phi)>1e-4){ arc3(v,O,rad*1.28,ref0,pe2,0,phiRad,{c:'#b795ff',w:2.0,alpha:0.95,glow:5}); const a=phiRad*0.5, mid=add(scl(ref0,rad*1.5*Math.cos(a)),scl(pe2,rad*1.5*Math.sin(a))); v.txt(mid,'φ = '+state.phi.toFixed(1)+'°',{c:'#c9b6ff',size:11,align:'center',bg:true}); }
+  else v.txt(scl(sr,rad*2.08),'φ = '+state.phi.toFixed(1)+'°',{c:'#c9b6ff',size:11,dx:8});
+}
+/* ---------- 场景 2：倒易空间 / Ewald 球 ---------- */
+function buildEw(v,M,pts){
+  const lam=M.lam, Rs=1/lam, C=M.C;
+
+  /* ★ hkl 二维图谱的切面 —— 它正是散射平面本身（实验室系的 x-y 平面）。
+     理由：φ 切面在晶体坐标里由 [001] 与 φ 方向张成，而这两个方向映射到
+     实验室坐标后恰好张开 x-y 平面。所以下方二维图谱里画出的点，
+     就是落在这个面内的那些倒易点（本视图中用青色空心圈标出）。 */
+  /* 切面在晶体坐标里由 [001] 与 φ 方向张成，其法线（晶体坐标）为
+        n̂c = (−dy, dx, 0),  dx=(cosφ+sinφ)/√2, dy=(cosφ−sinφ)/√2
+     必须用 Rc 映射到当前视图坐标，这样在“固定倒易坐标轴”模式下切面
+     才会跟着点阵一起固定在正确位置（原来硬编码在 x-y 平面是错的）。 */
+  const sf=sliceFrame();                    // 当前表面法线与 φ 方向张成的切面
+  const pn=nrm(mv(M.Rc,sf.n));               // 切面法线（视图坐标）
+  const pe1=nrm(mv(M.Rc,sf.v));              // 面内方向之一：表面法线
+  const pe2=nrm(mv(M.Rc,sf.u));              // 面内方向之二：φ 方向
+  /* 用圆盘而不是方框：圆盘旋转不变，边界始终固定，不会因为切面转动而转出画面。 */
+  const L=1.45*Rs, disc=[];
+  for(let i=0;i<48;i++){ const a2=2*Math.PI*i/48;
+    disc.push(add(scl(pe1,L*Math.cos(a2)),scl(pe2,L*Math.sin(a2)))); }
+  v.poly(disc,{fill:'rgba(80,220,255,.065)',stroke:'rgba(80,220,255,.5)',w:1.5,dash:[7,5]});
+  v.txt(add(scl(pe1,L*0.90),scl(pe2,-L*0.75)),'hkl 二维图谱切面（表面法线与 φ 方向）',
+        {c:'#8fe8ff',size:10.5,align:'right'});
+
+  /* Ewald 球 */
+  if(state.showEwaldSphere) wireSphere(v,C,Rs,'rgba(120,150,255,.55)','rgba(168,152,255,.95)');
+  v.pt(C,{c:'#c9c0ff',r:3.4,glow:9});
+  v.txt(C,'C 球心 · R = 1/λ = '+Rs.toFixed(3),{c:'#cfc7ff',size:11,dx:-9,align:'right'});
+
+  /* 倒易点阵坐标轴 h[100] / k[010] / l[001] */
+  const mat=M.mat||material(), compare=(state.appMode==='compare');
+  const axLen=compare?0.72:3.4/Math.max(mat.a,mat.c), axStep=compare?0.2:null;
+  recipAxis(v,[0,0,0],M.a100,axLen,'#ff9a5e','h → [100]',M.a010,axStep||1/mat.a);
+  recipAxis(v,[0,0,0],M.a010,axLen,'#6fd3ff','k → [010]',M.a100,axStep||1/mat.a);
+  recipAxis(v,[0,0,0],M.a001,axLen,'#e8a6ff','l → [001]',M.a100,axStep||1/mat.c);
+  drawOrientationAngles(v,M,Rs);
+
+  /* 倒易点阵 */
+  let bestIdx=-1, bestAbs=1e9;
+  for(const p of pts){
+    const Gv=mv(M.Rc,recipVec(p.h,p.k,p.l,mat));
+    const miss=vlen(sub(Gv,M.Q));                 // 主判据：是否正好指向探测器
+    const am=Math.abs(miss);
+    const hs=M.hklSel||[state.h,state.k,state.l], sel=(p.h===hs[0]&&p.k===hs[1]&&p.l===hs[2]);
+    if(sel && am<bestAbs) bestAbs=am;
+    if(am<0.004){
+      v.pt(Gv,{c:COL.green,r:p.f===2?4.6:3.9,glow:11,alpha:0.98});
+    } else if(am<0.03){
+      v.pt(Gv,{c:'rgba(94,230,168,.55)',r:p.f===2?3.2:2.7,alpha:0.8});
+    } else {
+      if(p.f===0) v.pt(Gv,{c:'rgba(120,140,160,.26)',r:1.5,alpha:0.42});
+      else        v.pt(Gv,{c:'rgba(146,172,194,.42)',r:p.f===2?2.1:1.7,alpha:0.46});
+    }
+    /* 落在“hkl 二维图谱切面”内的点 → 青色空心圈，与下方二维图谱一一对应。
+       Gv 的 z 分量就是该点到切面(x-y 平面)的距离。 */
+    if(Math.abs(dot(Gv,pn))<=state.tol)
+      v.pt(Gv,{c:'rgba(120,240,255,.10)',r:p.f===2?3.9:3.4,
+               ring:'rgba(120,240,255,.9)',alpha:0.95});
+  }
+
+  /* 000 点与 k₀ */
+  const O=[0,0,0];
+  v.pt(O,{c:'#dfeaf3',r:3.2,glow:8});
+  v.txt(O,'000',{c:'#dbe8f2',size:11,dx:9,dy:12});
+  if(state.showEwaldSphere){
+  v.line(C,O,{c:COL.gold,w:2.4,head:10,glow:7,alpha:0.95});
+    v.txt(scl(add(C,O),0.5),'k₀',{c:'#ffe6b0',size:12,dy:-11});
+  }
+
+
+  /* 选中的倒易点 */
+  const Gv=M.Gv;
+  v.line(O,Gv,{c:'rgba(157,140,255,.55)',w:1.5,dash:[5,5],head:7});
+  const inCond=(M.F>0)&&Math.abs(M.miss)<0.004;
+  if(state.showEwaldSphere) v.line(C,Gv,{c:inCond?COL.cyan:COL.red,w:2.4,head:10,dash:inCond?null:[6,5],glow:inCond?9:0,alpha:0.95});
+  v.pt(Gv,{c:'#ffe98a',r:6,glow:16,ring:'#fff6c0',alpha:1});
+  const hsel=M.hklSel||[state.h,state.k,state.l]; v.txt(Gv,'G('+hsel.join('')+')',{c:'#fff3bb',size:12.5,dx:10,dy:-12});
+
+  /* 当前衍射条件对应的分数点：必定落在 Ewald 球面上 */
+  const Fp=M.Q;
+  v.pt(Fp,{c:'rgba(255,255,255,.14)',r:5.0,ring:'#ffffff',glow:10,alpha:0.95});
+  v.txt(Fp,'('+M.hklF[0].toFixed(2)+' '+M.hklF[1].toFixed(2)+' '+M.hklF[2].toFixed(2)+')',
+        {c:'#eaf7ff',size:10.5,dx:9,dy:14});
+
+  /* 失配提示：把球面到该点的差距画出来 */
+  if(!inCond){
+    const dir=nrm(sub(Gv,C));
+    const surfPt=add(C,scl(dir,Rs));
+    v.line(surfPt,Gv,{c:'rgba(255,130,130,.85)',w:2,dash:[3,3]});   // 到 Ewald 球面的距离
+    v.line(Gv,M.Q,{c:'rgba(255,170,120,.8)',w:1.6,dash:[2,4]});      // 与探测器方向 Q 的差距
+  }
+  v.txt(add(v.target,add(scl(v._r,-0.80*v.radius),scl(v._u,0.72*v.radius))),
+        'Δ = |G−C| − 1/λ = '+M.miss.toFixed(4)+' Å⁻¹',
+        {c:inCond?'#b6ffdc':'#ffc9c9',size:11.5,bg:true});
+}
+
+
+/* ---------- 对比模式叠加层 ---------- */
+function overlayRealPlanes(v,M,color,label){
+  if(!M||M.G<=0||!state.showPlanes||!state.showOtherPlanes) return;
+  const gh=M.ghat, dsp=1/M.G, SC=0.32/Math.max(0.5,M.mat.c/4), step=dsp*SC;
+  let pe1=crs(gh,[0,1,0]); if(vlen(pe1)<1e-4) pe1=crs(gh,[0,0,1]); pe1=nrm(pe1);
+  const pe2=nrm(crs(gh,pe1)), rad=0.86;
+  for(let j=0;j<3;j++){
+    const c0=scl(gh,(j-1)*step), pts=[];
+    for(let i=0;i<48;i++){const a=2*Math.PI*i/48; pts.push(add(c0,add(scl(pe1,rad*Math.cos(a)),scl(pe2,rad*Math.sin(a)))));}
+    v.poly(pts,{fill:'rgba(157,140,255,.025)',stroke:color,w:1.4,dash:[6,5],alpha:0.95});
+  }
+  const hs=(M.hklSel||[]).join(''); if(hs) v.txt(add(scl(gh,step),scl(pe2,rad*0.98)),label+' ('+hs+') · d = '+dsp.toFixed(3)+' Å',{c:color,size:10.5,dx:-8,align:'right'});
+}
+function overlayEwPoints(v,M,pts,color,label){
+  if(!M||!pts||!pts.length) return;
+  const hs=M.hklSel||[];
+  for(const p of pts){
+    const Gv=mv(M.Rc,recipVec(p.h,p.k,p.l,M.mat));
+    const sel=(p.h===hs[0]&&p.k===hs[1]&&p.l===hs[2]);
+    v.pt(Gv,{c:sel?color:'rgba(157,140,255,.55)',r:sel?4.7:2.3,ring:sel?color:null,alpha:sel?1:0.7});
+    if(sel){
+      v.line([0,0,0],Gv,{c:color,w:1.8,dash:[5,5],head:7,alpha:0.95});
+      v.txt(Gv,label+'('+hs.join('')+')',{c:color,size:11.5,dx:9,dy:12});
+    }
+  }
+}
+/* ---------- 倒易点阵坐标轴（带整数刻度） ---------- */
+function recipAxis(v,o,dir,len,c,label,tick,step){
+  const end=add(o,scl(dir,len));
+  v.line(o,end,{c:c,w:2.1,head:9,glow:7,alpha:0.95});
+  const n=Math.floor(len/step+1e-9);
+  for(let i=1;i<=n;i++){
+    const p=add(o,scl(dir,i*step));
+    v.line(sub(p,scl(tick,0.022)),add(p,scl(tick,0.022)),{c:c,w:1.3,alpha:0.5});
+  }
+  v.txt(end,label,{c:c,size:11.5,dx:9,dy:-9});
+}
+
+/* =====================================================================
+   五、二维 hkl 图谱：含表面法线与 φ 方向的切面
+   ---------------------------------------------------------------------
+   切面基由当前表面法线 n 与表面内 φ 方向 u 张成。
+   任一倒易点 G(hkl) 在该基下的坐标由点积得到；
+   垂直于切面的分量 w 用于判断它是否属于当前二维图谱。
+   ===================================================================== */
+/* 二维 hkl 图谱的视口：zoom 缩放，cu/cv 是视口中心在数据坐标(Å⁻¹)下的位置。
+   辅助网格固定以硅的 1/a_Si 为基准，切换材料时不改线位。 */
+const SI_MAP_GRID_STEP=1/5.431;
+const mapView={zoom:1,cu:0,cv:0};
+function mapReset(){ mapView.zoom=1; mapView.cu=0; mapView.cv=0; }
+/* 统一的坐标换算：数据 (u,v) → 屏幕 (x,y) */
+function mapMetrics(cv){
+  const lim=2/state.lambda;
+  const w=cv.clientWidth||700, h=cv.clientHeight||440;
+  const padX=Math.max(64,w*0.085), padY=Math.max(50,h*0.13);
+  const s0=Math.min((w-2*padX)/(2*lim),(h-2*padY)/(2*lim));
+  const s=s0*mapView.zoom;
+  const cx=w/2-mapView.cu*s, cy=h/2+mapView.cv*s;
+  return {lim:lim,w:w,h:h,s:s,s0:s0,cx:cx,cy:cy,cu:mapView.cu,cv:mapView.cv};
+}
+
+function drawMap(M,overlay){
+  const cv=document.getElementById('cvMap'); if(!cv) return;
+  const ctx=cv.getContext('2d');
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const _mm=mapMetrics(cv);
+  const w=_mm.w, h=_mm.h;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+    cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const lam=M.lam, lim=_mm.lim, cur=2*Math.sin(M.th)/lam;
+  const sf=sliceFrame(), mat=M.mat||material();
+  const tol=state.tol;
+
+  const s=_mm.s, cx=_mm.cx, cy=_mm.cy;
+  const X=u=>cx+u*s, Y=vt=>cy-vt*s;
+
+  /* 坐标轴 + 箭头 */
+  const ax='rgba(150,200,230,.45)';
+  ctx.strokeStyle=ax; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(X(-lim),Y(0)); ctx.lineTo(X(lim),Y(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(X(0),Y(-lim)); ctx.lineTo(X(0),Y(lim)); ctx.stroke();
+  const head=(px,py,ux,uy)=>{ ctx.beginPath(); ctx.moveTo(px,py);
+    ctx.lineTo(px-ux*11+uy*5, py-uy*11-ux*5); ctx.lineTo(px-ux*11-uy*5, py-uy*11+ux*5);
+    ctx.closePath(); ctx.fillStyle=ax; ctx.fill(); };
+  head(X(lim),Y(0),1,0); head(X(0),Y(lim),0,-1);
+
+  /* 刻度 */
+  ctx.font='600 10px ui-monospace,Consolas,monospace';
+  ctx.fillStyle='rgba(140,175,200,.85)';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(const t of [-1,-0.5,0.5,1]){
+    const u=t*Math.round(lim*4)/4;
+    if(Math.abs(u)>lim) continue;
+    ctx.fillText(u.toFixed(2),X(u),Y(0)+7);
+  }
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(const t of [-1,-0.5,0.5,1]){
+    const vt=t*Math.round(lim*4)/4;
+    if(Math.abs(vt)>lim) continue;
+    ctx.fillText(vt.toFixed(2),X(0)-7,Y(vt));
+  }
+
+  /* 极限球（2/λ）与当前 θ 对应的 |G| = 2sinθ/λ */
+  ctx.save();
+  ctx.setLineDash([7,6]); ctx.lineWidth=1.5;
+  ctx.strokeStyle='rgba(157,140,255,.65)';
+  ctx.beginPath(); ctx.arc(cx,cy,lim*s,0,6.2832); ctx.stroke();
+  ctx.strokeStyle='rgba(65,220,255,.8)';
+  ctx.beginPath(); ctx.arc(cx,cy,cur*s,0,6.2832); ctx.stroke();
+  ctx.restore();
+
+  /* 与 3D 倒易空间视图共用同一套倒易点（recipPoints），
+     保证这里画出的每个点都能在上方 3D 图中用青色空心圈找到。 */
+  const pts=[];
+  const basePts=(overlay&&overlay.basePts)?overlay.basePts:recipPoints();
+  for(const q of basePts){
+    const h=q.h, k=q.k, l=q.l, f=q.f;
+    const Gc=recipVec(h,k,l,mat), G=vlen(Gc);
+    if(G>lim+1e-9) continue;
+    const u=dot(Gc,sf.u), v=dot(Gc,sf.v), w=dot(Gc,sf.n);
+    if(Math.abs(w)>tol) continue;                  // 必须落在切面内
+    if(Math.abs(u)>lim||Math.abs(v)>lim) continue; // 落在二维绘图窗口内
+    const Gv=mv(M.Rc,Gc);
+    const miss=vlen(sub(Gv,M.Q));                  // 与 3D 视图同一判据
+    pts.push({h:h,k:k,l:l,f:f,u:u,v:v,w:w,G:G,miss:miss,
+              lit:(f>0&&Math.abs(miss)<0.004),
+              sel:((()=>{const hs=M.hklSel||[state.h,state.k,state.l];return h===hs[0]&&k===hs[1]&&l===hs[2];})())});
+  }
+  pts.sort((a,b)=>(a.lit?2:0)+(a.sel?4:0)-((b.lit?2:0)+(b.sel?4:0)));
+
+  /* 二维辅助网格：横线和竖线共用固定的硅基准间隔 SI_MAP_GRID_STEP，
+     以 0 为原点向两侧等间距排列；切换材料时不改变网格位置。 */
+  const uMin=(0-cx)/s, uMax=(w-cx)/s, vMin=(cy-h)/s, vMax=cy/s;
+  const gridSpan=Math.max(uMax-uMin,vMax-vMin);
+  let gridStep=SI_MAP_GRID_STEP;
+  while(gridSpan/gridStep>18) gridStep*=2;
+  while(gridSpan/gridStep<6) gridStep/=2;
+  const gridAlpha=0.065;
+  ctx.lineWidth=1;
+  const vStart=Math.ceil(vMin/gridStep), vEnd=Math.floor(vMax/gridStep);
+  for(let n=vStart;n<=vEnd;n++){
+    const vt=n*gridStep;
+    ctx.strokeStyle=(n===0)?'rgba(150,200,230,.28)':'rgba(150,200,230,'+gridAlpha+')';
+    ctx.beginPath(); ctx.moveTo(0,Y(vt)); ctx.lineTo(w,Y(vt)); ctx.stroke();
+  }
+  const uStart=Math.ceil(uMin/gridStep), uEnd=Math.floor(uMax/gridStep);
+  for(let n=uStart;n<=uEnd;n++){
+    const u=n*gridStep;
+    ctx.strokeStyle=(n===0)?'rgba(150,200,230,.28)':'rgba(150,200,230,'+gridAlpha+')';
+    ctx.beginPath(); ctx.moveTo(X(u),0); ctx.lineTo(X(u),h); ctx.stroke();
+  }
+
+
+  for(const p of pts){
+    const px=X(p.u), py=Y(p.v);
+    const near=1-Math.min(1,Math.abs(p.w)/tol);
+    let col,r,glow=0;
+    if(p.sel){col='#ffe98a'; r=6.6; glow=16;}
+    else if(p.lit){col='#5ee6a8'; r=5.2; glow=12;}
+    else if(p.f===0){col='rgba(150,170,190,.6)'; r=2.6;}
+    else {col='rgb(198,220,238)'; r=p.f===2?3.5:2.9;}
+    ctx.save();
+    ctx.globalAlpha = (p.sel||p.lit) ? 1 : (0.22+0.78*near);
+    if(glow){ ctx.shadowColor=col; ctx.shadowBlur=glow; }
+    ctx.beginPath(); ctx.arc(px,py,r,0,6.2832);
+    if(p.f===0&&!p.sel){ ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.stroke(); }
+    else { ctx.fillStyle=col; ctx.fill(); }
+    ctx.restore();
+    /* 标注：选中点、满足条件的点、以及低指数点 */
+    const small=(Math.abs(p.h)<=3&&Math.abs(p.k)<=3&&Math.abs(p.l)<=3);
+    if(p.sel||p.lit||small){
+      const txt='('+p.h+p.k+p.l+')';
+      ctx.font=(p.sel||p.lit?'800 11px':'600 9.5px')+' "Segoe UI",system-ui,sans-serif';
+      const tw=ctx.measureText(txt).width;
+      ctx.save();
+      ctx.globalAlpha=(p.sel||p.lit)?1:0.72;
+      ctx.fillStyle='rgba(4,11,19,.7)';
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(px+7,py-15,tw+8,14,4); else ctx.rect(px+7,py-15,tw+8,14);
+      ctx.fill();
+      ctx.fillStyle=p.sel?'#fff3bb':(p.lit?'#b6ffdc':'rgba(200,222,238,.9)');
+      ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText(txt,px+11,py-8);
+      ctx.restore();
+    }
+  }
+
+  /* 对比模式：叠加另一材料的切面倒易点。 */
+  if(overlay&&overlay.pts&&overlay.M){
+    const oM=overlay.M, ocolor=overlay.color||'#b795ff', ohs=oM.hklSel||[];
+    for(const q of overlay.pts){
+      const Gc=recipVec(q.h,q.k,q.l,oM.mat), G=vlen(Gc); if(G>lim+1e-9) continue;
+      const u=dot(Gc,sf.u), v=dot(Gc,sf.v), w=dot(Gc,sf.n);
+      if(Math.abs(w)>tol||Math.abs(u)>lim||Math.abs(v)>lim) continue;
+      const px=X(u), py=Y(v), sel=(q.h===ohs[0]&&q.k===ohs[1]&&q.l===ohs[2]);
+      ctx.save(); ctx.globalAlpha=sel?1:0.72; ctx.shadowColor=sel?ocolor:null; ctx.shadowBlur=sel?12:0;
+      ctx.beginPath(); ctx.arc(px,py,sel?5.4:2.8,0,6.2832);
+      if(sel){ctx.fillStyle='rgba(157,140,255,.18)';ctx.fill();ctx.strokeStyle=ocolor;ctx.lineWidth=2;ctx.stroke();}
+      else {ctx.strokeStyle=ocolor;ctx.lineWidth=1.3;ctx.stroke();}
+      ctx.restore();
+      if(sel){
+        const txt='('+q.h+q.k+q.l+')';
+        ctx.font='800 10.5px "Segoe UI",system-ui,sans-serif'; ctx.fillStyle=ocolor; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(txt,px+8,py-10);
+      }
+    }
+  }
+
+  /* 当前衍射条件对应的分数点（必落在切面内） */
+  const Gf=recipVec(M.hklF[0],M.hklF[1],M.hklF[2],mat), fu=dot(Gf,sf.u), fv=dot(Gf,sf.v);
+  if(Math.abs(fu)<=lim && Math.abs(fv)<=lim){
+    const px=X(fu), py=Y(fv);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(px,py,5.4,0,6.2832);
+    ctx.fillStyle='rgba(255,255,255,.16)'; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='#ffffff'; ctx.stroke();
+    const ft='('+M.hklF[0].toFixed(2)+' '+M.hklF[1].toFixed(2)+' '+M.hklF[2].toFixed(2)+')';
+    ctx.font='700 10.5px ui-monospace,Consolas,monospace';
+    const ftw=ctx.measureText(ft).width;
+    ctx.fillStyle='rgba(4,11,19,.8)';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(px+8,py+4,ftw+8,14,4); else ctx.rect(px+8,py+4,ftw+8,14);
+    ctx.fill();
+    ctx.fillStyle='#eaf7ff'; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText(ft,px+12,py+11);
+    ctx.restore();
+  }
+
+  /* 切面信息 */
+  const planeTxt='切面：表面 ('+mat.surface.join(' ')+') 法线 × φ 方向';
+  const info='φ = '+state.phi.toFixed(1)+'°  ·  '+planeTxt+'  ·  面内可见倒易点 '+pts.length+' 个  ·  ×'+mapView.zoom.toFixed(2);
+  ctx.font='700 11.5px "Segoe UI","Microsoft YaHei",system-ui,sans-serif';
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  const iw=ctx.measureText(info).width+20;
+  const ix=w-iw-12;
+  ctx.fillStyle='rgba(6,15,25,.78)';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(ix,10,iw,26,8); else ctx.rect(ix,10,iw,26);
+  ctx.fill();
+  ctx.fillStyle='#c8e2f0';
+  ctx.fillText(info,ix+10,23);
+
+  /* 轴名 */
+  ctx.font='700 11px "Segoe UI",system-ui,sans-serif';
+  ctx.fillStyle='rgba(180,210,232,.85)';
+  ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.fillText('q∥  面内 φ 方向  (Å⁻¹)', w/2, h-10);
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  ctx.fillText('q⊥  表面法线  (Å⁻¹)', w-14, h/2);
+}
+
+/* ---------- 二维图谱的缩放与平移 ---------- */
+(function initMapInteract(){
+  const cv=document.getElementById('cvMap'); if(!cv) return;
+  const redraw=()=>{ if(state.appMode==='compare') update(); else drawMap(solve()); };
+  cv.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const m=mapMetrics(cv), rect=cv.getBoundingClientRect();
+    const px=e.clientX-rect.left, py=e.clientY-rect.top;
+    const u=m.cu+(px-m.w/2)/m.s, v=m.cv+(m.h/2-py)/m.s;   // 光标下的数据坐标
+    const k=Math.exp(-e.deltaY*0.0012);
+    mapView.zoom=Math.max(0.3, Math.min(20, mapView.zoom*k));
+    const m2=mapMetrics(cv);
+    mapView.cu=u-(px-m2.w/2)/m2.s;                        // 保持该点不动
+    mapView.cv=v-(m2.h/2-py)/m2.s;
+    redraw();
+  },{passive:false});
+  let drag=false, lx=0, ly=0;
+  cv.addEventListener('pointerdown',e=>{ drag=true; lx=e.clientX; ly=e.clientY; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    const m=mapMetrics(cv);
+    mapView.cu-=(e.clientX-lx)/m.s;
+    mapView.cv+=(e.clientY-ly)/m.s;
+    lx=e.clientX; ly=e.clientY; redraw();
+  });
+  const stop=e=>{ if(!drag) return; drag=false; try{cv.releasePointerCapture(e.pointerId);}catch(_){} };
+  cv.addEventListener('pointerup',stop);
+  cv.addEventListener('pointercancel',stop);
+  cv.addEventListener('dblclick',()=>{ mapReset(); redraw(); });
+})();
+
+/* =====================================================================
+   六、界面与主循环
+   ===================================================================== */
+const viewReal=new View3D(document.getElementById('cvReal'),{az:68,el:19,radius:1.95,target:[0.1,0.32,0],dist:3.05});
+const viewEw  =new View3D(document.getElementById('cvEw'),  {az:62,el:22,radius:1.2, target:[-0.26,0.05,0],dist:3.05});
+
+let cache={key:'',pts:[]};
+function recipPoints(){
+  const mat=material(), key=materialKey()+'|'+state.lambda+'|'+state.showForbidden;
+  if(cache.key===key) return cache.pts;
+  const out=[], gmax=2/state.lambda+1e-9;
+  for(let h=-6;h<=6;h++)for(let k=-6;k<=6;k++)for(let l=-6;l<=6;l++){
+    if(h===0&&k===0&&l===0) continue;
+    const N=h*h+k*k+l*l; if(N>72) continue;
+    if(reciprocalMag(h,k,l,mat)>gmax) continue;
+    const f=fAllowed(h,k,l,mat);
+    if(!f&&!state.showForbidden) continue;
+    out.push({h:h,k:k,l:l,f:f});
+  }
+  cache={key:key,pts:out};
+  return out;
+}
+
+function updateViewScales(){
+  const Rs=1/state.lambda;
+  /* 倒易视图取景：
+       'sphere' —— 球固定，视点跟着球（点阵绕球转）；
+       'axes'   —— 点阵固定，视点固定在原点，让球绕点阵移动，取景范围相应放宽。 */
+  const axMode=(state.ewFrame==='axes');
+  viewEw.radius=(axMode?2.25:1.75)*Rs;
+  viewEw.baseTarget=axMode?[0,0,0]:[-0.42*Rs,0.05*Rs,0];
+  viewReal.radius=1.95;
+  viewReal.baseTarget=[0.10,0.32,0];
+}
+
+function applyViewSizes(){
+  const v=document.getElementById('views'), s=state.viewScale;
+  if(!v||!v.style) return;
+  const desktop=window.innerWidth>1180;
+  if(desktop){
+    v.style.gridTemplateColumns='minmax(0,'+(1.55*s.real).toFixed(3)+'fr) minmax(0,1fr)';
+    v.style.gridTemplateRows=s.ew.toFixed(3)+'fr '+s.map.toFixed(3)+'fr';
+    v.style.height='calc(100vh - 28px)';
+    ['viewRealBox','viewEwBox','viewMapBox'].forEach(id=>{ const e=document.getElementById(id); if(e)e.style.height=''; });
+  }else{
+    v.style.gridTemplateColumns='1fr'; v.style.gridTemplateRows='none'; v.style.height='auto';
+    const base=Math.min(window.innerHeight*0.56,520);
+    const m={viewRealBox:s.real,viewEwBox:s.ew,viewMapBox:s.map};
+    Object.keys(m).forEach(id=>{ const e=document.getElementById(id); if(e)e.style.height=Math.round(base*m[id])+'px'; });
+  }
+}
+function setViewSize(key,value){
+  state.viewScale[key]=Math.max(0.6,Math.min(2,+value||1));
+  applyViewSizes();
+  schedule();
+}
+const el=(id)=>document.getElementById(id);
+
+function syncUI(){
+  const mat=material(), st=STRUCTURES[mat.structure]||STRUCTURES.sc;
+  el('selMaterial').value=state.materialId;
+  el('hMat').textContent=st.name+' · '+st.group+' · a = '+mat.a.toFixed(4)+' Å'+(st.cubic?'':' · c = '+mat.c.toFixed(4)+' Å')+' · 表面 ('+mat.surface.join(' ')+')  ';
+  el('hMatA').textContent='材料 A：'+mat.name+' · '+st.name+' · a = '+mat.a.toFixed(4)+' Å'+(st.cubic?'':' · c = '+mat.c.toFixed(4)+' Å');
+  const mb=materialB(), stB=STRUCTURES[mb.structure]||STRUCTURES.sc;
+  el('selMaterialB').value=state.compareB.materialId;
+  el('hMatB').textContent=mb.name+' · '+stB.name+' · a = '+mb.a.toFixed(4)+' Å'+(stB.cubic?'':' · c = '+mb.c.toFixed(4)+' Å');
+  el('matEyebrow').textContent=mat.name+' ('+mat.surface.join('')+') 单晶 · 衍射几何';
+  const compare=(state.appMode==='compare');
+  el('btnSingleMode').classList.toggle('on',!compare); el('btnCompareMode').classList.toggle('on',compare);
+  el('compareMat').style.display=compare?'':'none'; el('compareHkl').style.display=compare?'':'none';
+  el('optSurfaceFrame').textContent='固定样品表面 ('+mat.surface.join('')+')';
+  el('legSurfN').textContent='表面法线 ('+mat.surface.join(' ')+')';
+  el('legSurfPlane').textContent='样品表面 ('+mat.surface.join(' ')+') 与晶向';
+  el('mSurfH').value=mat.surface[0]; el('mSurfK').value=mat.surface[1]; el('mSurfL').value=mat.surface[2];
+  ['mSurfH','mSurfK','mSurfL'].forEach(id=>{ el(id).disabled=!!state.surfaceLocked; });
+  const surfLock=el('hSurfaceLock');
+  if(surfLock){ surfLock.style.display=state.surfaceLocked?'':'none'; surfLock.textContent='表面晶面切换暂不可用，当前锁定为 (001)。'; }
+  el('customMat').style.display=(state.materialId==='custom'?'':'none');
+  el('customMatB').style.display=(compare&&state.compareB.materialId==='custom')?'':'none';
+  el('selStructureB').value=state.compareB.custom.structure;
+  el('oLatAB').value=state.compareB.custom.a.toFixed(4); el('oLatCB').value=state.compareB.custom.c.toFixed(4);
+  el('oLatCB').disabled=!!(STRUCTURES[state.compareB.custom.structure]&&STRUCTURES[state.compareB.custom.structure].cubic);
+  el('iBH').value=state.compareB.h; el('iBK').value=state.compareB.k; el('iBL').value=state.compareB.l;
+  el('selAlignTarget').value=state.compareTarget; el('cShowOtherPlanes').checked=state.showOtherPlanes;
+  el('hklALabel').textContent=compare?'材料 A 衍射晶面 (hkl)':'衍射晶面 (hkl)';
+  if(compare) el('matEyebrow').textContent='材料 A '+mat.name+' ↔ 材料 B '+mb.name+' · 对比模式';
+  el('selStructure').value=state.custom.structure;
+  el('oLatA').value=state.custom.a.toFixed(4); el('oLatC').value=state.custom.c.toFixed(4);
+  el('oLatC').disabled=!!(STRUCTURES[state.custom.structure]&&STRUCTURES[state.custom.structure].cubic);
+  el('sTheta').value=state.th; el('oTheta').value=state.th.toFixed(2);
+  const aeNow=angOut(), ar=aeLimits();
+  el('sAe').min=ar[0].toFixed(2); el('sAe').max=ar[1].toFixed(2);
+  el('sAe').value=Math.max(ar[0],Math.min(ar[1],aeNow)); el('oAe').value=(+el('sAe').value).toFixed(2);
+  el('hAe').textContent='出射角 αₑ = '+aeNow.toFixed(2)+'°　·　调整时保持入射角 ω = '+angIn().toFixed(2)+'° 不变　·　αᵢ + αₑ = 2θ = '+(2*state.th).toFixed(2)+'°';
+  /* --- 非对称扫描模式：按钮高亮 + 滑杆含义 + 角度对比条 --- */
+  const aiV=angIn(), aeV=angOut(), dIn=Math.abs(aiV), dOut=Math.abs(aeV);
+  const seg=el('segAsym');
+  if(seg && seg.children) for(let i=0;i<seg.children.length;i++){
+    const bb=seg.children[i], mm=(bb.dataset&&bb.dataset.m)||bb.getAttribute('data-m');
+    if(mm===state.asymMode) bb.classList.add('active'); else bb.classList.remove('active');
+  }
+  const sp=el('sPsi');
+  if(state.asymMode==='sym'){
+    const m=psiLimit();
+    sp.min=(-m).toFixed(2); sp.max=m.toFixed(2); sp.value=state.psi;
+    el('lPsi').innerHTML='ψ<i>样品表面倾角</i>';
+    el('oPsi').value=state.psi.toFixed(2);
+    const ce=el('cmpAsym'); if(ce) ce.innerHTML='αᵢ = <b>'+dIn.toFixed(2)+'°</b> = αₑ = <b>'+dOut.toFixed(2)+'°</b>';
+  }else{
+    const L=grazeLimits();
+    sp.min=L[0].toFixed(2); sp.max=L[1].toFixed(2);
+    sp.value=Math.max(L[0], Math.min(L[1], state.graze));
+    el('lPsi').innerHTML=(state.asymMode==='gi')
+      ? 'αᵢ<i>掠入射角</i>'
+      : 'αₑ<i>掠出射角</i>';
+    el('oPsi').value=(+sp.value).toFixed(2);
+    const ce2=el('cmpAsym');
+    if(ce2) ce2.innerHTML=(state.asymMode==='gi')
+      ? 'αᵢ = <b>'+dIn.toFixed(2)+'°</b> <i>&lt;</i> αₑ = <b>'+dOut.toFixed(2)+'°</b>'
+      : 'αᵢ = <b>'+dIn.toFixed(2)+'°</b> <i>&gt;</i> αₑ = <b>'+dOut.toFixed(2)+'°</b>';
+  }
+  el('sPhi').value=state.phi;  el('oPhi').value=state.phi.toFixed(1);
+  el('iH').value=state.h; el('iK').value=state.k; el('iL').value=state.l;
+  el('sTol').value=state.tol; el('oTol').textContent=state.tol.toFixed(3);
+  el('sSizeReal').value=state.viewScale.real; el('oSizeReal').value=state.viewScale.real.toFixed(2);
+  el('sSizeEw').value=state.viewScale.ew; el('oSizeEw').value=state.viewScale.ew.toFixed(2);
+  el('sSizeMap').value=state.viewScale.map; el('oSizeMap').value=state.viewScale.map.toFixed(2);
+  el('cPlanes').checked=state.showPlanes; el('cForb').checked=state.showForbidden; el('cVirt').checked=state.showVirtual;
+  el('selFrame').value=state.frame; el('frameTag').textContent=FRAME_NAME[state.frame];
+  el('hFrame').textContent=(state.frame==='beam')
+    ? '入射光始终水平向右；样品随 θ/ψ/φ 转动，探测器绕样品转到 2θ。'
+    : (state.frame==='surface'
+      ? ('样品表面 ('+mat.surface.join(' ')+') 固定为水平；入射光与探测器一起转动，掠入射角 α = θ+ψ。')
+      : '衍射晶面 (hkl) 固定为水平；样品与两束光一起转，满足条件时两束光与晶面各成 θ 角。');
+  el('hTheta').textContent='2θ = '+(2*state.th).toFixed(2)+'°';
+  /* 参数 1b：入射角 ω */
+  const wNow=angIn(), wr=omegaRange();
+  el('sOm').min=wr[0].toFixed(2); el('sOm').max=wr[1].toFixed(2);
+  el('sOm').value=Math.max(wr[0],Math.min(wr[1],wNow));
+  el('oOm').value=(+el('sOm').value).toFixed(2);
+  el('cOmLink').checked=state.omegaLinked;
+  el('cOmAsym').checked=state.omegaAsymLinked;
+  const fixKey=state.fixedAngle;
+  const fixName={th:'θ',om:'ω',psi:'ψ',ae:'αₑ'};
+  [['fixTheta','th'],['fixOmega','om'],['fixPsi','psi'],['fixAe','ae']].forEach(pair=>{
+    el(pair[0]).checked=(fixKey===pair[1]);
+  });
+  const scanMode=state.omegaLinked||state.omegaAsymLinked;
+  [['fixTheta','th'],['fixOmega','om'],['fixPsi','psi'],['fixAe','ae']].forEach(pair=>{ el(pair[0]).disabled=scanMode; });
+  el('hFix').textContent=scanMode
+    ? '当前启用了扫描模式，固定/放开勾选暂不可用。'
+    : (fixKey ? ('当前固定 '+fixName[fixKey]+'，其他三个共面角放开。') : '当前全部放开（共面角有 2 个自由度）。勾选任意一个角可固定它。');
+  const dOm=wNow-state.th;
+  if(scanMode){
+    el('hOm').textContent=(state.omegaLinked
+      ? ('标准 θ–2θ：ω ≡ θ，样品恒在对称位置（ψ=0）。当前 ω = θ = '+state.th.toFixed(2)+'°')
+      : ('非对称 ω–2θ：ω ≠ θ（Δ = ω − θ = '+dOm.toFixed(2)+'° 保持），改 ω 或 θ 时另一个同步变化同样的量。当前 ω='+wNow.toFixed(2)+'°，θ='+state.th.toFixed(2)+'°'));
+  }else if(fixKey){
+    el('hOm').textContent='固定 '+fixName[fixKey]+'；其他共面角按 θ/ω/ψ/αₑ 关系联动。当前 ω = θ + ψ = '+wNow.toFixed(2)+'°。';
+  }else{
+    el('hOm').textContent='全部放开：改变一个共面角时，其余角度按最小变化量联动。当前 ω = θ + ψ = '+wNow.toFixed(2)+'°。';
+  }
+  /* 固定角与扫描模式的控件互斥 */
+  el('cOmLink').disabled=(fixKey!==null);
+  el('cOmAsym').disabled=(fixKey!==null);
+  el('sTheta').disabled=(fixKey==='th');
+  el('oTheta').disabled=(fixKey==='th');
+  el('sOm').disabled=(fixKey==='om')||state.omegaLinked;
+  el('oOm').disabled=(fixKey==='om')||state.omegaLinked;
+  el('sPsi').disabled=(fixKey==='psi')||state.omegaLinked;
+  el('oPsi').disabled=(fixKey==='psi')||state.omegaLinked;
+  el('sAe').disabled=(fixKey==='ae')||scanMode;
+  el('oAe').disabled=(fixKey==='ae')||scanMode;
+  const segLk=el('segAsym');
+  if(segLk&&segLk.children) for(let i2=0;i2<segLk.children.length;i2++) segLk.children[i2].disabled=(state.omegaLinked||fixKey!==null);
+  el('hPsi').textContent = '入射角 αᵢ = '+dIn.toFixed(2)+'°　·　出射角 αₑ = '+dOut.toFixed(2)+'°　·　样品倾角 ψ = '+tiltNow().toFixed(2)+'°　（|ψ| 须 < θ = '+state.th.toFixed(2)+'°，否则光束会跑到样品背面）';
+  el('selEw').value=state.ewFrame;
+  el('cEwaldSphere').checked=state.showEwaldSphere;
+  el('hEw').textContent=(state.ewFrame==='axes')
+    ? 'Ewald 球绕固定的倒易点阵移动；h/k/l 坐标轴始终保持同一朝向（[001] 朝上）。'
+    : '球心 C 与半径 1/λ 固定不动；转动样品时倒易点阵和 h/k/l 坐标轴相对它转动。';
+  if(!state.showEwaldSphere) el('hEw').textContent='Ewald 球面已隐藏。'+el('hEw').textContent;
+  el('hLambda').textContent='Ewald 球半径 R = 1/λ = '+(1/state.lambda).toFixed(3)+' Å⁻¹（由 λ 决定，不随 θ 改变）';
+}
+
+function update(){
+  const compare=(state.appMode==='compare');
+  let A=null,B=null,target=null,other=null;
+  if(compare){
+    A=computeSlot('A'); B=computeSlot('B');
+    target=(state.compareTarget==='B')?B:A;
+    other=(state.compareTarget==='B')?A:B;
+  }
+  const M0=compare?target.M:solve();       // 对比时公共实空间几何由对准目标决定
+  updateViewScales();
+  applyViewSizes();
+  const Q=frameRotation(M0,state.frame);   // 实空间视图的参考系
+  /* 倒易空间视图单独选参考系：
+       'sphere' 固定 Ewald 球 —— 不旋转（实验室系），球永远在同一位置，点阵与坐标轴绕它转；
+       'axes'   固定倒易坐标轴 —— 用晶体坐标架，把 [100]/[010]/[001] 摆到固定朝向，球绕点阵移动。 */
+  const Qew=(state.ewFrame==='axes') ? mm(T3,tr(M0.Rc)) : [[1,0,0],[0,1,0],[0,0,1]];
+  const M=rotM(M0,Q), Mew=rotM(M0,Qew);
+  viewReal.target=mv(Q,viewReal.baseTarget);
+  viewEw.target  =mv(Qew,viewEw.baseTarget);
+  viewReal.prepare(); viewReal.clear();
+  if(compare){
+    const O=rotM(other.M,Q), OMew=rotM(other.M,Qew);
+    buildReal(viewReal,M);
+    const otherName=state.compareTarget==='B'?'材料 A':'材料 B';
+    const samePlane=(M.G>0&&O.G>0&&vlen(crs(M.ghat,O.ghat))<0.001&&Math.abs(1/M.G-1/O.G)<0.001);
+    if(!samePlane) overlayRealPlanes(viewReal,O,'#b795ff',otherName);
+    drawDiffractionPrompt(viewReal,O,O.slotName,18);
+    if(samePlane) viewReal.txt(scl(M.ghat,0.95),'('+((M.hklSel||[]).join(''))+')A / ('+((O.hklSel||[]).join(''))+')B 公共衍射晶面',{c:'#b6ffdc',size:10.5,bg:true});
+    viewEw.prepare(); viewEw.clear();
+    buildEw(viewEw,Mew,target.pts);
+    overlayEwPoints(viewEw,OMew,other.pts,'#b795ff',otherName+' ');
+    drawMap(M,{M:O,basePts:target.pts,pts:other.pts,color:'#b795ff'});
+  }else{
+    buildReal(viewReal,M);
+    viewEw.prepare(); viewEw.clear(); buildEw(viewEw,Mew,recipPoints());
+    drawMap(M0);
+  }
+  viewReal.draw(); viewEw.draw();
+  syncUI();
+  if(compare) emitCompare(A.M,B.M); else emit(M0);
+}
+
+let pending=false;
+function schedule(){ if(pending) return; pending=true; requestAnimationFrame(()=>{pending=false; update();}); }
+
+/* ---------- 数据面板 ---------- */
+function compareStatus(M){
+  if(!M) return '—';
+  if(M.F===0 && Math.abs(M.miss)<0.004) return '满足布拉格 · 系统消光';
+  if(Math.abs(M.miss)<0.004) return '满足布拉格';
+  if(Math.abs(M.miss)<0.03) return '接近满足';
+  return '不满足';
+}
+function emitCompare(MA,MB){
+  const matA=MA.mat||material(), matB=MB.mat||materialB();
+  const hA=(MA.hklSel||[]), hB=(MB.hklSel||[]);
+  const row=(a,b,c)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b><b>'+c+'</b></div>';
+  const extA=(MA.F===0?'消光':(MA.F===2?'强':'正常'));
+  const extB=(MB.F===0?'消光':(MB.F===2?'强':'正常'));
+  let html='<div class="status ok">对比模式：共用实空间入射光、衍射光、2θ 和公共虚拟晶面；当前自动对准目标为材料 '+state.compareTarget+'。</div>';
+  html+='<div class="fracBox"><div class="ftitle">材料 A / 材料 B 对比</div>';
+  html+=row('项目','材料 A','材料 B');
+  html+=row('材料',matA.name,matB.name);
+  html+=row('结构',STRUCTURES[matA.structure].name,STRUCTURES[matB.structure].name);
+  html+=row('(hkl)',hA.join(' '),hB.join(' '));
+  html+=row('|G| = 1/d',MA.G.toFixed(4)+' Å⁻¹',MB.G.toFixed(4)+' Å⁻¹');
+  html+=row('理论 θB',isNaN(MA.thB)?'—':(MA.thB*R2D).toFixed(3)+'°',isNaN(MB.thB)?'—':(MB.thB*R2D).toFixed(3)+'°');
+  html+=row('结构因子',extA,extB);
+  html+=row('偏离 |G−Q|',MA.miss.toFixed(5)+' Å⁻¹',MB.miss.toFixed(5)+' Å⁻¹');
+  html+=row('衍射状态',compareStatus(MA),compareStatus(MB));
+  html+='<div class="fsub" style="margin-top:8px">公共几何：θ='+state.th.toFixed(2)+'°，2θ='+(2*state.th).toFixed(2)+'°，ω='+MA.ai.toFixed(2)+'°，αₑ='+MA.ae.toFixed(2)+'°，ψ='+MA.psiDeg.toFixed(2)+'°。</div>';
+  if(Math.abs(MA.miss)<0.004&&Math.abs(MB.miss)<0.004&&MA.F>0&&MB.F>0) html+='<div class="fsub" style="color:#5ee6a8;font-weight:800;margin-top:5px">材料 A 与材料 B 同时满足公共衍射几何。</div>';
+  html+='</div>';
+  el('readout').innerHTML=html;
+}
+function emit(M){
+  const mat=M.mat||material(), hkl=state.h+state.k+state.l;
+  const st=[];
+  if(M.F===0 && Math.abs(M.miss)>=0.004){
+    st.push('<div class="status bad">⛔ <b>系统消光</b>：'+structureRuleText(mat)+' 当前 ('+state.h+' '+state.k+' '+state.l+') 的 F = 0。</div>');
+  } else if(M.F===0 && Math.abs(M.miss)<0.004){
+    st.push('<div class="status bad">⚠️ <b>满足布拉格条件 · 但系统消光</b>：G('+hkl+') 已在衍射条件上，但该指数 F = 0，无衍射强度。</div>');
+  } else if(Math.abs(M.miss)<0.004){
+    st.push('<div class="status ok">✅ <b>正好满足衍射条件</b>：实空间会出现沿 2θ = '+(2*state.th).toFixed(2)+'° 的衍射束。</div>');
+  } else if(Math.abs(M.miss)<0.03){
+    st.push('<div class="status near">⚠️ <b>接近但不满足</b>：偏离 Δ = '+M.miss.toFixed(4)+' Å⁻¹，继续调整 θ / ω / φ。</div>');
+  } else {
+    st.push('<div class="status no">✖ <b>不满足衍射条件</b>：偏离 Δ = '+M.miss.toFixed(4)+' Å⁻¹，实空间没有衍射束。</div>');
+  }
+  const row=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>';
+  const sg=x=>((x>=0?' ':'')+x.toFixed(3));
+  const hit=M.hklDev<0.05, close=M.hklDev<0.15, nf=M.hklNF;
+
+  let html=st.join('');
+  html+='<div class="fracBox">'
+      + '<div class="ftitle">当前衍射条件对应的分数指数 (hkl)</div>'
+      + '<div class="fval">( '+sg(M.hklF[0])+', '+sg(M.hklF[1])+', '+sg(M.hklF[2])+' )</div>'
+      + '<div class="fsub">最近整数点 <b>('+M.hklN[0]+' '+M.hklN[1]+' '+M.hklN[2]+')</b> · 偏离 <b>'+M.hklDev.toFixed(3)+'</b> r.l.u.'
+      + (nf===0?' · <span class="ext">消光</span>':'')
+      + (hit?' · <span class="hit">正好命中 ✔</span>':(close?' · 很接近':''))
+      + '</div>'
+      + (hit?('<div class="fsub" style="color:'+(nf===0?'#ffd79a':'#b6ffdc')+';font-weight:700;margin-top:4px">'+
+              (nf===0?('「('+M.hklN.join(',')+') 晶面满足布拉格条件，但发生系统消光，无衍射峰」')
+                     :('「('+M.hklN.join(',')+') 晶面发生衍射」'))+'</div>'):'')
+      + '</div>';
+
+  /* 关键读数 */
+  const incl=M.incl;
+  const angVN=Math.acos(Math.min(1,Math.abs(dot(nrm(M.Q),M.n))))*R2D;
+  html+=row('材料 / 结构',mat.name+' · '+structureRuleText(mat).split('：')[0]);
+  html+=row('被选中 (hkl)','('+hkl+')'+(M.F===0?' ·消光':(M.F===2?' ·强':' ·正常')));
+  html+=row('面间距 d',isFinite(M.d)?M.d.toFixed(4)+' Å':'—');
+  html+=row('该面理论 θB',isNaN(M.thB)?'不存在':(M.thB*R2D).toFixed(3)+'°');
+  html+=row('晶面与表面 ('+mat.surface.join(' ')+') 夹角',incl.toFixed(2)+'°');
+  html+=row('虚拟法线与表面法线',angVN.toFixed(2)+'°');
+  html+=row('能否用反射几何测量', isNaN(M.thB)?'—'
+    :(incl<Math.min(M.thB*R2D,90-M.thB*R2D) ? '<span style="color:#7ef0b8">可以</span>'
+                     : '<span style="color:#ff9d9d">不可以</span>'));
+
+  /* 次级读数（折叠） */
+  let more='';
+  more+=row('晶格参数 a / c',mat.a.toFixed(4)+' / '+mat.c.toFixed(4)+' Å');
+  more+=row('表面晶面','('+mat.surface.join(' ')+')');
+  more+=row('|G| = 1/d',M.G.toFixed(4)+' Å⁻¹');
+  more+=row('该面理论 2θ',isNaN(M.thB)?'—':(2*M.thB*R2D).toFixed(3)+'°');
+  more+=row('Δθ = θ − θB',isNaN(M.thB)?'—':((state.th-M.thB*R2D)>=0?'+':'')+(state.th-M.thB*R2D).toFixed(3)+'°');
+  more+=row('取向偏差',isNaN(M.oriDev)?'—':M.oriDev.toFixed(3)+'°');
+  more+=row('探测器方向失配 |G−Q|',M.miss.toFixed(5)+' Å⁻¹');
+  more+=row('Ewald 球失配 |G−C|−1/λ',M.missEw.toFixed(5)+' Å⁻¹');
+  more+=row('对比：2sinθ/λ',(2*Math.sin(M.th)/M.lam).toFixed(4)+' Å⁻¹');
+  more+=row('扫描模式',state.omegaLinked?'标准 θ–2θ':(state.omegaAsymLinked?'非对称 ω–2θ':(state.fixedAngle?('固定 '+({th:'θ',om:'ω',psi:'ψ',ae:'αₑ'}[state.fixedAngle])):'全部放开')));
+  more+=row('掠射几何',state.asymMode==='sym'?'对称':(state.asymMode==='gi'?'掠入射 αᵢ<αₑ':'掠出射 αᵢ>αₑ'));
+  more+=row('入射角 ω',M.ai.toFixed(2)+'°');
+  more+=row('出射角 αₑ',M.ae.toFixed(2)+'°');
+  more+=row('样品倾角 ψ',M.psiDeg.toFixed(2)+'°');
+  if(state.asymMode!=='sym') more+=row('光斑拉长 1/sinαᵢ',(1/Math.sin(Math.max(0.15,Math.abs(M.ai))*D2R)).toFixed(1)+' ×');
+  if(state.asymMode!=='sym' && !isNaN(M.thB)){
+    const gB=M.thB*R2D-incl, L2=grazeLimits();
+    const reach=(gB>=L2[0]-1e-6 && gB<=L2[1]+1e-6);
+    more+=row('保持布拉格条件的掠射角',gB.toFixed(2)+'°'+(reach?'':' <span style="color:#ff9d9d">超出范围</span>'));
+  }
+  html+='<details class="more"><summary>更多数据</summary>'+more+'</details>';
+  el('readout').innerHTML=html;
+}
+/* ---------- 控件绑定 ---------- */
+const PRESETS=[
+  ['111',1,1,1],['220',2,2,0],['311',3,1,1],['400',4,0,0],['004',0,0,4],['331',3,3,1],
+  ['422',4,2,2],['333',3,3,3],['440',4,4,0],['531',5,3,1],['620',6,2,0],
+  ['533',5,3,3],['444',4,4,4],['642',6,4,2],
+  ['002',0,0,2],['222',2,2,2]
+];
+(function initPreset(){
+  const s=el('preset'); s.innerHTML='<option value="">— 常用反射快速选择 —</option>';
+  PRESETS.forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p[1]+','+p[2]+','+p[3];
+    o.textContent='('+p[0]+')';
+    s.appendChild(o);
+  });
+  s.addEventListener('change',()=>{
+    if(!s.value) return;
+    const q=s.value.split(',').map(Number);
+    state.h=q[0]; state.k=q[1]; state.l=q[2];
+    note('已选择 ('+state.h+state.k+state.l+')，点“自动对准到该衍射”可直接落到衍射条件上。',false);
+    update();
+  });
+})();
+
+/* ---------- 材料选择与自定义晶格 ---------- */
+function setSurfacePlane(h,k,l,quiet){
+  /* 表面晶面功能暂时锁定为 (001)。任意晶面的计算代码仍保留，
+     后续只需要把 state.surfaceLocked 改回 false 即可恢复。 */
+  if(state.surfaceLocked){
+    state.surface=[0,0,1];
+    if(state.materialId==='custom') state.custom.surface=[0,0,1];
+    cache.key='';
+    if(!quiet) note('表面晶面切换功能暂不可用，当前暂时锁定为 (001)。',true);
+    update();
+    return;
+  }
+  let a=Math.max(-8,Math.min(8,Math.round(+h||0)));
+  let b=Math.max(-8,Math.min(8,Math.round(+k||0)));
+  let c=Math.max(-8,Math.min(8,Math.round(+l||0)));
+  if(a===0&&b===0&&c===0) c=1;
+  state.surface=[a,b,c];
+  if(state.materialId==='custom') state.custom.surface=state.surface.slice();
+  cache.key='';
+  if(!quiet){ note('当前表面已改为 ('+a+' '+b+' '+c+')。',false); }
+  update();
+}
+function setMaterial(id){
+  state.materialId=(id==='custom'?'custom':id);
+  cache.key='';
+  if(state.materialId!=='custom'){
+    const b=builtinMaterial(state.materialId);
+    state.surface=state.surfaceLocked?[0,0,1]:b.surface.slice();
+    state.h=b.defaultHkl[0]; state.k=b.defaultHkl[1]; state.l=b.defaultHkl[2];
+    note('已切换到 '+b.name+'，表面 ('+state.surface.join(' ')+')。可继续选择衍射晶面并自动对准。',false);
+  }else{
+    state.surface=state.surfaceLocked?[0,0,1]:(state.custom.surface||[0,0,1]).slice();
+    note(state.surfaceLocked
+      ? '已进入自定义材料模式；表面晶面切换功能暂不可用，当前锁定为 (001)。'
+      : '已进入自定义材料模式，可设置晶格结构和表面晶面。',false);
+  }
+  update();
+}
+function applyCustomMaterial(){
+  const s=STRUCTURES[el('selStructure').value]?el('selStructure').value:'diamond';
+  let a=parseFloat(el('oLatA').value), c=parseFloat(el('oLatC').value);
+  if(!isFinite(a)||a<0.5||a>30) a=state.custom.a;
+  if(!isFinite(c)||c<0.5||c>30) c=state.custom.c;
+  const cubic=!!(STRUCTURES[s]&&STRUCTURES[s].cubic);
+  if(cubic) c=a;
+  state.materialId='custom';
+  state.surface=state.surfaceLocked?[0,0,1]:state.surface.slice();
+  state.custom={structure:s,a:a,c:c,surface:state.surface.slice()};
+  cache.key='';
+  update();
+}
+function setMaterialB(id){
+  state.compareB.materialId=(id==='custom'?'custom':id);
+  if(state.compareB.materialId!=='custom'){
+    const b=builtinMaterial(state.compareB.materialId);
+    state.compareB.h=b.defaultHkl[0]; state.compareB.k=b.defaultHkl[1]; state.compareB.l=b.defaultHkl[2];
+  }
+  cache.key=''; update();
+}
+function applyCustomMaterialB(){
+  const s=STRUCTURES[el('selStructureB').value]?el('selStructureB').value:'zincblende';
+  let a=parseFloat(el('oLatAB').value), c=parseFloat(el('oLatCB').value);
+  if(!isFinite(a)||a<0.5||a>30) a=state.compareB.custom.a;
+  if(!isFinite(c)||c<0.5||c>30) c=state.compareB.custom.c;
+  const cubic=!!(STRUCTURES[s]&&STRUCTURES[s].cubic); if(cubic) c=a;
+  state.compareB.materialId='custom';
+  state.compareB.custom={structure:s,a:a,c:c,surface:[0,0,1]};
+  cache.key=''; update();
+}
+(function initMaterialUI(){
+  const sm=el('selMaterial');
+  MATERIALS.forEach(m=>{
+    const o=document.createElement('option');
+    o.value=m.id;
+    o.textContent=(m.id==='custom'?'自定义材料':(m.name+' · '+STRUCTURES[m.structure].name));
+    sm.appendChild(o);
+  });
+  sm.value=state.materialId;
+  sm.addEventListener('change',e=>setMaterial(e.target.value));
+
+  const ss=el('selStructure');
+  Object.keys(STRUCTURES).forEach(k=>{
+    const o=document.createElement('option');
+    o.value=k; o.textContent=STRUCTURES[k].name+' · '+STRUCTURES[k].group;
+    ss.appendChild(o);
+  });
+  ss.value=state.custom.structure;
+  ss.addEventListener('change',()=>{ applyCustomMaterial(); });
+  const smB=el('selMaterialB');
+  MATERIALS.forEach(m=>{ const o=document.createElement('option'); o.value=m.id; o.textContent=(m.id==='custom'?'自定义材料 B':(m.name+' · '+STRUCTURES[m.structure].name)); smB.appendChild(o); });
+  smB.value=state.compareB.materialId; smB.addEventListener('change',e=>setMaterialB(e.target.value));
+  const ssB=el('selStructureB');
+  Object.keys(STRUCTURES).forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=STRUCTURES[k].name+' · '+STRUCTURES[k].group; ssB.appendChild(o); });
+  ssB.value=state.compareB.custom.structure; ssB.addEventListener('change',()=>applyCustomMaterialB());
+  ['oLatAB','oLatCB'].forEach(id=>el(id).addEventListener('change',()=>applyCustomMaterialB()));
+
+  ['oLatA','oLatC'].forEach(id=>el(id).addEventListener('change',()=>applyCustomMaterial()));
+  ['mSurfH','mSurfK','mSurfL'].forEach((id,i)=>{
+    el(id).addEventListener('change',e=>{
+      const v=e.target.value;
+      const p=state.surface.slice(); p[i]=v;
+      setSurfacePlane(p[0],p[1],p[2],false);
+    });
+  });
+})();
+
+/* 共面角的固定/放开求解：
+   全部放开时取最小变化量解；只固定一个角时，驱动角精确改变，其余自由角由几何关系解出。 */
+function coplanarNow(){ return {th:state.th,om:angIn(),psi:tiltNow(),ae:angOut()}; }
+function applyFixedCoupling(driver,value){
+  if(state.omegaLinked||state.omegaAsymLinked) return false;
+  if(state.fixedAngle===driver) return false;
+  const cur=coplanarNow(), delta=value-cur[driver];
+  const rows={th:[1,0],om:[1,1],psi:[0,1],ae:[1,-1]};
+  let x=0,y=0;
+  if(!state.fixedAngle){
+    if(driver==='th'){ x=delta; y=0; }
+    else if(driver==='om'){ x=delta/2; y=delta/2; }
+    else if(driver==='psi'){ x=0; y=delta; }
+    else { x=delta/2; y=-delta/2; }
+  }else{
+    const r1=rows[driver], r2=rows[state.fixedAngle], b1=delta, b2=0;
+    const det=r1[0]*r2[1]-r1[1]*r2[0];
+    if(Math.abs(det)<1e-12) return false;
+    x=(b1*r2[1]-r1[1]*b2)/det;
+    y=(r1[0]*b2-b1*r2[0])/det;
+  }
+  const d=[x,x+y,y,x-y];
+  const valid=(scale)=>{
+    const th=cur.th+d[0]*scale, om=cur.om+d[1]*scale, psi=cur.psi+d[2]*scale, ae=cur.ae+d[3]*scale;
+    if(th<2||th>90||om<0.05||om>89.95||ae<0.05||ae>89.95) return false;
+    const pm=Math.min(40,Math.max(0.1,Math.min(th,89.95-th)-0.05));
+    return Math.abs(psi)<=pm+1e-9;
+  };
+  if(!valid(0)) return false;
+  let scale=1;
+  if(!valid(1)){
+    let lo=0,hi=1;
+    for(let i=0;i<36;i++){ const mid=(lo+hi)/2; if(valid(mid)) lo=mid; else hi=mid; }
+    scale=lo;
+  }
+  state.th=cur.th+d[0]*scale;
+  state.psi=cur.psi+d[2]*scale;
+  state.asymMode='sym'; state.omegaLinked=false; state.omegaAsymLinked=false;
+  if(scale<0.999999) note('该变化超出反射几何允许范围，已自动限制到边界。',true);
+  return true;
+}
+/* 四个角度参数的统一设定入口：滑杆与手动输入共用 */
+function setTheta(nth){
+  if(!isFinite(nth)){ syncUI(); return; }
+  nth=Math.max(2,Math.min(90,nth));
+  if(state.fixedAngle==='th'){ syncUI(); return; }
+  if(state.omegaLinked){ state.th=nth; setTilt(0); }
+  else if(state.omegaAsymLinked){ state.th=nth; }
+  else if(applyFixedCoupling('th',nth)){}
+  else { const w=angIn(); state.th=nth; setTilt(w-nth); }
+  update();
+}
+function setOmega(w){
+  if(!isFinite(w)){ syncUI(); return; }
+  w=Math.max(0.05,Math.min(89.95,w));
+  if(state.fixedAngle==='om'){ syncUI(); return; }
+  if(state.omegaAsymLinked){ const d=angIn()-state.th; state.th=w-d; setTilt(d); }
+  else if(applyFixedCoupling('om',w)){}
+  else setTilt(w-state.th);
+  state.rocking=false; el('btnRock').classList.remove('on');
+  el('btnRock').textContent='▶ 摇摆扫描';
+  update();
+}
+function setPsi(v){
+  if(!isFinite(v)){ syncUI(); return; }
+  if(state.fixedAngle==='psi'){ syncUI(); return; }
+  if(!applyFixedCoupling('psi',v)) setTilt(v);
+  state.rocking=false; el('btnRock').classList.remove('on'); el('btnRock').textContent='▶ 摇摆扫描'; update();
+}
+function setAe(v){
+  if(!isFinite(v)){ syncUI(); return; }
+  if(state.fixedAngle==='ae'){ syncUI(); return; }
+  v=Math.max(0.05,Math.min(89.95,v));
+  if(!applyFixedCoupling('ae',v)) { /* keep current geometry if over-constrained */ }
+  state.rocking=false; el('btnRock').classList.remove('on'); el('btnRock').textContent='▶ 摇摆扫描';
+  update();
+}
+function setPhi(v){ if(!isFinite(v)){ syncUI(); return; } state.phi=((v%360)+360)%360; update(); }
+
+el('sTheta').addEventListener('input',e=>setTheta(+e.target.value));
+el('sOm').addEventListener('input',e=>setOmega(+e.target.value));
+el('sPsi').addEventListener('input',e=>setPsi(+e.target.value));
+el('sAe').addEventListener('input',e=>setAe(+e.target.value));
+el('sPhi').addEventListener('input',e=>setPhi(+e.target.value));
+/* 手动输入数值（空值或非法输入则还原显示） */
+function numOf(e){ const s=(e.target.value||'').trim(); return s===''?NaN:parseFloat(s); }
+el('oTheta').addEventListener('change',e=>setTheta(numOf(e)));
+el('oOm').addEventListener('change',e=>setOmega(numOf(e)));
+el('oPsi').addEventListener('change',e=>setPsi(numOf(e)));
+el('oAe').addEventListener('change',e=>setAe(numOf(e)));
+el('oPhi').addEventListener('change',e=>setPhi(numOf(e)));
+/* 数字框里按回车也生效 */
+['oTheta','oOm','oAe','oPsi','oPhi'].forEach(id=>el(id).addEventListener('keydown',e=>{ if(e.key==='Enter') e.target.blur(); }));
+el('cOmLink').addEventListener('change',e=>{
+  state.omegaLinked=e.target.checked;
+  if(state.omegaLinked){ state.omegaAsymLinked=false; state.fixedAngle=null; setTilt(0); }
+  update();
+});
+el('cOmAsym').addEventListener('change',e=>{
+  state.omegaAsymLinked=e.target.checked;
+  if(state.omegaAsymLinked){
+    state.omegaLinked=false; state.fixedAngle=null;
+    if(Math.abs(angIn()-state.th)<0.05) setTilt(-5);
+  }
+  update();
+});
+[['fixTheta','th'],['fixOmega','om'],['fixPsi','psi'],['fixAe','ae']].forEach(pair=>{
+  el(pair[0]).addEventListener('change',e=>{
+    if(e.target.checked){ state.fixedAngle=pair[1]; state.omegaLinked=false; state.omegaAsymLinked=false; state.asymMode='sym'; }
+    else state.fixedAngle=null;
+    update();
+  });
+});
+const _sg=el('segAsym'); if(_sg) _sg.addEventListener('click',e=>{
+  const b=e.target && e.target.closest ? e.target.closest('button') : null;
+  if(!b) return;
+  const m=(b.dataset&&b.dataset.m)||b.getAttribute('data-m');
+  if(!m) return;
+  state.asymMode=m;
+  state.rocking=false; el('btnRock').classList.remove('on');
+  el('btnRock').textContent='▶ 摇摆扫描';
+  update();
+});
+el('btnSingleMode').addEventListener('click',()=>{state.appMode='single';update();});
+el('btnCompareMode').addEventListener('click',()=>{state.appMode='compare';update();});
+el('selAlignTarget').addEventListener('change',e=>{state.compareTarget=e.target.value;update();});
+el('cShowOtherPlanes').addEventListener('change',e=>{state.showOtherPlanes=e.target.checked;update();});
+['iBH','iBK','iBL'].forEach((id,i)=>{ el(id).addEventListener('input',e=>{ const v=Math.max(-8,Math.min(8,Math.round(+e.target.value||0))); if(i===0)state.compareB.h=v; if(i===1)state.compareB.k=v; if(i===2)state.compareB.l=v; update(); }); });
+['iH','iK','iL'].forEach((id,i)=>{
+  el(id).addEventListener('input',e=>{
+    const v=Math.max(-8,Math.min(8,Math.round(+e.target.value||0)));
+    if(i===0)state.h=v; if(i===1)state.k=v; if(i===2)state.l=v;
+    update();
+  });
+});
+['sSizeReal','sSizeEw','sSizeMap'].forEach((id,i)=>{ el(id).addEventListener('input',e=>{ setViewSize(['real','ew','map'][i],+e.target.value); }); });
+['oSizeReal','oSizeEw','oSizeMap'].forEach((id,i)=>{ el(id).addEventListener('change',e=>{ setViewSize(['real','ew','map'][i],+e.target.value); }); });
+el('btnSizeReset').addEventListener('click',()=>{ state.viewScale={real:1,ew:1,map:1}; update(); });
+el('sTol').addEventListener('input',e=>{ state.tol=+e.target.value; update(); });
+el('selFrame').addEventListener('change',e=>{ state.frame=e.target.value; update(); });
+el('selEw').addEventListener('change',e=>{ state.ewFrame=e.target.value; update(); });
+el('cEwaldSphere').addEventListener('change',e=>{ state.showEwaldSphere=e.target.checked; update(); });
+el('cForb').addEventListener('change',e=>{ state.showForbidden=e.target.checked; cache.key=''; update(); });
+el('cPlanes').addEventListener('change',e=>{ state.showPlanes=e.target.checked; update(); });
+el('cVirt').addEventListener('change',e=>{ state.showVirtual=e.target.checked; update(); });
+el('selLambda').addEventListener('change',e=>{ state.lambda=+e.target.value; cache.key=''; update(); });
+el('btnRev').addEventListener('click',()=>{
+  state.revPath=!state.revPath;
+  el('btnRev').classList.toggle('on', state.revPath);
+  update();
+  note(state.revPath
+    ? '相反光路：入射束与衍射束的传播方向整体反向，两者位置互换；同一组晶面仍满足布拉格条件。'
+    : '已恢复正向光路。', false);
+});
+el('btnReset').addEventListener('click',()=>{ viewReal.reset(); viewEw.reset(); schedule(); });
+el('btnAlign').addEventListener('click',()=>{
+  state.fixedAngle=null;
+  const ok=(state.appMode==='compare')?autoAlignSlot(state.compareTarget):autoAlign();
+  if(ok){ state.rocking=false; el('btnRock').classList.remove('on'); el('btnRock').textContent='▶ 摇摆扫描'; update(); }
+});
+let rockPhase=0, rockBase=0, rockAmp=12;
+el('btnRock').addEventListener('click',()=>{
+  state.rocking=!state.rocking;
+  const b=el('btnRock');
+  if(state.rocking){ rockBase=tiltNow(); rockAmp=Math.min(12, Math.max(0.05, psiLimit()*0.9)); rockPhase=0; b.classList.add('on'); b.textContent='⏸ 停止'; }
+  else{ b.classList.remove('on'); b.textContent='▶ 摇摆扫描'; }
+});
+
+window.addEventListener('resize',()=>schedule());
+
+/* 摇摆扫描动画：ψ 在 ±12° 之间往返，可看到不同倒易点依次穿过球面 */
+let lastTs=0;
+function frame(ts){
+  if(state.rocking){
+    if(!lastTs) lastTs=ts;
+    const dt=Math.min(0.06,(ts-lastTs)/1000); lastTs=ts;
+    rockPhase+=dt*0.9;
+    setTilt(rockBase+rockAmp*Math.sin(rockPhase));
+    update();
+  } else lastTs=0;
+  requestAnimationFrame(frame);
+}
+
+/* 启动 */
+note('选择 hkl 后点自动对准，可看到 θ / ψ / φ 被同时反解到满足布拉格条件的位置。',false);
+update();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
